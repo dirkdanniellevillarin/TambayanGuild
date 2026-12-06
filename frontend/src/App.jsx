@@ -4,12 +4,14 @@ import LoginPage from "./pages/login.jsx";
 import DashboardPage from "./pages/dashboard.jsx";
 import QuestsPage from "./pages/quests.jsx";
 import ProfilePage from "./pages/profile.jsx";
+import LeaderboardPage from "./pages/leaderboard.jsx";
 import { api } from "./services/api.js";
 
 const navigation = [
   ["dashboard", "Dashboard"],
   ["quests", "Quests"],
   ["profile", "Profile"],
+  ["leaderboard", "Leaderboard"],
 ];
 
 export default function App() {
@@ -86,6 +88,9 @@ export default function App() {
         break;
       case "profile":
         appPage = <ProfilePage user={user} onUserUpdate={updateUser} />;
+        break;
+      case "leaderboard":
+        appPage = <LeaderboardPage user={user} />;
         break;
       default:
         appPage = <DashboardPage user={user} onNavigate={navigate} />;
