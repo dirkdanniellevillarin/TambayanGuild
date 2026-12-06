@@ -3,11 +3,13 @@ import SignUpPage from "./pages/signup.jsx";
 import LoginPage from "./pages/login.jsx";
 import DashboardPage from "./pages/dashboard.jsx";
 import QuestsPage from "./pages/quests.jsx";
+import ProfilePage from "./pages/profile.jsx";
 import { api } from "./services/api.js";
 
 const navigation = [
   ["dashboard", "Dashboard"],
   ["quests", "Quests"],
+  ["profile", "Profile"],
 ];
 
 export default function App() {
@@ -64,6 +66,10 @@ export default function App() {
     setActivePage(next);
   }
 
+  function updateUser(updated) {
+    setUser((current) => ({ ...current, ...updated }));
+  }
+
   if (checkingSession)
     return (
       <div className="grid min-h-screen place-items-center bg-[#f6f5fc] text-sm text-[#77749a]">
@@ -72,10 +78,14 @@ export default function App() {
     );
 
   // Logged-in app
+  if (user) {
     let appPage;
     switch (activePage) {
       case "quests":
         appPage = <QuestsPage />;
+        break;
+      case "profile":
+        appPage = <ProfilePage user={user} onUserUpdate={updateUser} />;
         break;
       default:
         appPage = <DashboardPage user={user} onNavigate={navigate} />;
@@ -112,3 +122,4 @@ export default function App() {
   ) : (
     <LoginPage onSwitchToSignUp={() => setPage("signup")} onLogin={setUser} />
   );
+}
