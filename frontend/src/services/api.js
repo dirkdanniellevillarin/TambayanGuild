@@ -49,7 +49,9 @@ export async function api(path, options = {}) {
       responseData?.message ||
       responseData?.error ||
       (typeof responseData === "string" ? responseData : null);
-    const apiError = new Error(errorMessage || `Request failed (${response.status})`);
+    const apiError = new Error(
+      errorMessage || `Request failed (${response.status})`,
+    );
     apiError.status = response.status;
     if (response.status === 401 && path !== "/api/session") {
       window.dispatchEvent(

@@ -92,14 +92,18 @@ export default function EditDeckPage({ deck, onBack }) {
           <textarea
             required
             value={form.question}
-            onChange={(event) => setForm({ ...form, question: event.target.value })}
+            onChange={(event) =>
+              setForm({ ...form, question: event.target.value })
+            }
             placeholder="Question"
             className="min-h-20 rounded-[10px] border border-[#dedaf8] p-3 text-[10px] outline-none focus:border-[#7a6ce0]"
           />
           <textarea
             required
             value={form.answer}
-            onChange={(event) => setForm({ ...form, answer: event.target.value })}
+            onChange={(event) =>
+              setForm({ ...form, answer: event.target.value })
+            }
             placeholder="Answer"
             className="min-h-20 rounded-[10px] border border-[#dedaf8] p-3 text-[10px] outline-none focus:border-[#7a6ce0]"
           />
@@ -131,4 +135,3 @@ export default function EditDeckPage({ deck, onBack }) {
     </>
   );
 }
-

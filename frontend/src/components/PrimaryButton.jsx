@@ -2,7 +2,7 @@ export default function PrimaryButton({ children, ...props }) {
   return (
     <button
       {...props}
-      className={`rounded-[10px] bg-[#5b4bdb] px-4 py-2.5 text-[11px] font-semibold text-white transition hover:bg-[#4e3fc2] disabled:cursor-not-allowed disabled:opacity-50 ${props.className || ""}`}
+      className={`rounded-lg bg-[#5943e3] px-4 py-3 text-sm font-semibold text-white transition-transform duration-200 ease-out motion-safe:hover:-translate-y-0.5 hover:shadow-md hover:bg-[#4532bd] disabled:cursor-not-allowed disabled:opacity-50 ${props.className || ""}`}
     >
       {children}
     </button>

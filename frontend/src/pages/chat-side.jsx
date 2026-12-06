@@ -76,10 +76,14 @@ export default function ChatSide({ user }) {
               messageBox.current.clientHeight <
               80;
           setMessages((current) => {
-            const shownMessageIds = new Set(current.map((message) => message.id));
+            const shownMessageIds = new Set(
+              current.map((message) => message.id),
+            );
             return [
               ...current,
-              ...result.messages.filter((message) => !shownMessageIds.has(message.id)),
+              ...result.messages.filter(
+                (message) => !shownMessageIds.has(message.id),
+              ),
             ];
           });
           if (shouldScrollDown)
@@ -121,7 +125,8 @@ export default function ChatSide({ user }) {
       setError("");
       requestAnimationFrame(() => {
         if (container)
-          container.scrollTop = previousTop + container.scrollHeight - previousHeight;
+          container.scrollTop =
+            previousTop + container.scrollHeight - previousHeight;
       });
     } catch (error) {
       setError(error.message);
@@ -147,7 +152,7 @@ export default function ChatSide({ user }) {
     }
   }
   return (
-    <aside className="app-panel flex min-h-[340px] flex-col rounded-[18px] border border-[#e9e6f4] bg-white lg:sticky lg:top-5 lg:h-[calc(100vh-40px)] lg:min-h-0">
+    <aside className="flex min-h-[340px] flex-col rounded-2xl border border-[#e5e4eb] bg-white shadow-sm dark:border-[#39364a] dark:bg-[#242236] dark:text-[#f4f3fa] lg:sticky lg:top-5 lg:h-[calc(100vh-40px)] lg:min-h-0">
       <div className="border-b border-[#f0eef7] p-4">
         <h2 className="m-0 text-[13px] font-bold">Guild chat</h2>
         <p className="mb-2 mt-1 text-[9px] text-[#77749a]">
@@ -246,4 +251,3 @@ export default function ChatSide({ user }) {
     </aside>
   );
 }
-

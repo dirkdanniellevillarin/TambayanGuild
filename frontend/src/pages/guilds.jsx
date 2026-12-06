@@ -100,8 +100,8 @@ export default function GuildsPage({ user }) {
             {guilds.map((guild) => (
               <Panel key={guild.id} className="p-4">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-11 place-items-center rounded-[13px] bg-[#eeeaff] text-xl">
-                    🏰
+                  <span className="grid size-11 place-items-center rounded-[13px] bg-[#eeeaff] text-sm font-bold text-[#5b4bdb]">
+                    {guild.name?.slice(0, 1).toUpperCase() || "G"}
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="m-0 text-[12px] font-bold">{guild.name}</h3>
@@ -140,7 +140,9 @@ export default function GuildsPage({ user }) {
                   maxLength={100}
                   placeholder="Guild name"
                   value={form.name}
-                  onChange={(event) => setForm({ ...form, name: event.target.value })}
+                  onChange={(event) =>
+                    setForm({ ...form, name: event.target.value })
+                  }
                 />
                 <TextInput
                   placeholder="Short description"
@@ -207,4 +209,3 @@ export default function GuildsPage({ user }) {
     </>
   );
 }
-

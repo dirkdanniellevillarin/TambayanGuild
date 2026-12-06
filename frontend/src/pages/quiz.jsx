@@ -158,7 +158,9 @@ export default function QuizPage({ user }) {
               required
               placeholder="Quiz title"
               value={form.title}
-              onChange={(event) => setForm({ ...form, title: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, title: event.target.value })
+              }
             />
             <select
               className="h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3 text-[11px]"
@@ -178,7 +180,9 @@ export default function QuizPage({ user }) {
               required
               className="h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3 text-[11px]"
               value={form.deckId}
-              onChange={(event) => setForm({ ...form, deckId: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, deckId: event.target.value })
+              }
             >
               {availableGuildDecks.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -366,7 +370,10 @@ function QuizSession({
                   required
                   value={answers[question.id] || ""}
                   onChange={(event) =>
-                    setAnswers({ ...answers, [question.id]: event.target.value })
+                    setAnswers({
+                      ...answers,
+                      [question.id]: event.target.value,
+                    })
                   }
                   placeholder="Type your answer"
                 />
@@ -379,4 +386,3 @@ function QuizSession({
     </div>
   );
 }
-

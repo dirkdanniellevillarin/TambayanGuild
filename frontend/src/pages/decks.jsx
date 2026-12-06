@@ -54,7 +54,9 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
   }, []);
   const guildDecks = useMemo(
     () =>
-      guildId ? decks.filter((deck) => String(deck.guildId) === guildId) : decks,
+      guildId
+        ? decks.filter((deck) => String(deck.guildId) === guildId)
+        : decks,
     [decks, guildId],
   );
 
@@ -104,7 +106,9 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
                 required
                 placeholder="Deck title"
                 value={form.title}
-                onChange={(event) => setForm({ ...form, title: event.target.value })}
+                onChange={(event) =>
+                  setForm({ ...form, title: event.target.value })
+                }
               />
               <select
                 className="h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3 text-[11px]"
@@ -121,7 +125,9 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
               <TextInput
                 placeholder="Subject"
                 value={form.subject}
-                onChange={(event) => setForm({ ...form, subject: event.target.value })}
+                onChange={(event) =>
+                  setForm({ ...form, subject: event.target.value })
+                }
               />
               <TextInput
                 placeholder="Description"
@@ -177,4 +183,3 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
     </>
   );
 }
-

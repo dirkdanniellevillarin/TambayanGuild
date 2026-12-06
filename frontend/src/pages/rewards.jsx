@@ -61,15 +61,17 @@ export default function RewardsPage({ user, onUserUpdate }) {
             const alreadyOwned = ownedRewardCodes.has(item.code);
             return (
               <Panel key={item.code}>
-                <div className="mb-3 grid size-11 place-items-center rounded-xl bg-[#fff2d2] text-xl">
-                  {item.category === "AVATAR" ? "🧑‍🎓" : "🎨"}
+                <div className="mb-3 grid size-11 place-items-center rounded-xl bg-[#f0eef7] text-xs font-bold text-[#5943e3]">
+                  {item.category === "AVATAR" ? "AV" : "RW"}
                 </div>
                 <h3 className="mb-1 mt-0 text-[12px] font-bold">{item.name}</h3>
                 <p className="mb-4 mt-0 text-[10px] text-[#77749a]">
                   {item.description}
                 </p>
                 <div className="flex items-center justify-between">
-                  <b className="text-[10px] text-[#5b4bdb]">🪙 {item.price}</b>
+                  <b className="text-[10px] text-[#5b4bdb]">
+                    {item.price} coins
+                  </b>
                   <PrimaryButton
                     disabled={alreadyOwned || (profile.coins || 0) < item.price}
                     onClick={() => buyReward(item.code)}
@@ -90,4 +92,3 @@ export default function RewardsPage({ user, onUserUpdate }) {
     </>
   );
 }
-
