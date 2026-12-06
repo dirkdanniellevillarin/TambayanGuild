@@ -107,7 +107,9 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
                 }
               />
               <select
-                className="h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3 text-[11px] text-[#272440] outline-none focus:border-[#7a6ce0] focus:ring-2 focus:ring-[#5b4bdb]/10"
+                className={`h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3
+                  text-[11px] text-[#272440] outline-none focus:border-[#7a6ce0]
+                  focus:ring-2 focus:ring-[#5b4bdb]/10`}
                 required
                 value={guildId}
                 onChange={(event) => setGuildId(event.target.value)}
@@ -149,7 +151,10 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
             <button
               key={guild.id}
               onClick={() => setGuildId(String(guild.id))}
-              className={`rounded-full px-3 py-2 text-[9px] font-semibold ${String(guild.id) === guildId ? "bg-[#211e3d] text-white" : "bg-white text-[#4a476b]"}`}
+              className={`rounded-full px-3 py-2 text-[9px] font-semibold
+                ${String(guild.id) === guildId
+                  ? "bg-[#211e3d] text-white"
+                  : "bg-white text-[#4a476b]"}`}
             >
               {guild.name}
             </button>

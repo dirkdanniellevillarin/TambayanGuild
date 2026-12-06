@@ -12,7 +12,11 @@ export default function Sidebar({
   onToggleDarkMode,
 }) {
   return (
-    <aside className="flex flex-col rounded-2xl border border-[#e5e4eb] bg-white p-4 shadow-sm dark:border-[#39364a] dark:bg-[#242236] dark:text-[#f4f3fa] lg:sticky lg:top-5 lg:h-[calc(100vh-40px)]">
+    <aside
+      className={`flex flex-col rounded-2xl border border-[#e5e4eb] bg-white p-4 shadow-sm
+        dark:border-[#39364a] dark:bg-[#242236] dark:text-[#f4f3fa]
+        lg:sticky lg:top-5 lg:h-[calc(100vh-40px)]`}
+    >
       <div className="mb-5 flex items-center gap-2 px-2">
         <img
           src={logo}
@@ -26,7 +30,11 @@ export default function Sidebar({
           <button
             key={key}
             onClick={() => onNavigate(key)}
-            className={`flex items-center rounded-lg px-3 py-3 text-left text-sm transition-transform duration-200 ease-out motion-safe:hover:-translate-y-0.5 hover:shadow-sm ${activePage === key && !editingDeck ? "bg-[#eeeaff] font-semibold text-[#5943e3]" : "text-[#686581] hover:bg-[#f7f6fb] dark:text-[#d5d3e0] dark:hover:bg-[#302d43]"}`}
+            className={`flex items-center rounded-lg px-3 py-3 text-left text-sm
+              transition-transform duration-200 ease-out motion-safe:hover:-translate-y-0.5
+              hover:shadow-sm ${activePage === key && !editingDeck
+                ? "bg-[#eeeaff] font-semibold text-[#5943e3]"
+                : "text-[#686581] hover:bg-[#f7f6fb] dark:text-[#d5d3e0] dark:hover:bg-[#302d43]"}`}
           >
             {label}
           </button>

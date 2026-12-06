@@ -166,7 +166,9 @@ export default function QuizPage({ user, onUserUpdate }) {
               }
             />
             <select
-              className="h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3 text-[11px] text-[#272440] outline-none focus:border-[#7a6ce0] focus:ring-2 focus:ring-[#5b4bdb]/10"
+              className={`h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3
+                text-[11px] text-[#272440] outline-none focus:border-[#7a6ce0]
+                focus:ring-2 focus:ring-[#5b4bdb]/10`}
               value={selectedGuild}
               onChange={(event) => {
                 setSelectedGuild(event.target.value);
@@ -181,7 +183,9 @@ export default function QuizPage({ user, onUserUpdate }) {
             </select>
             <select
               required
-              className="h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3 text-[11px] text-[#272440] outline-none focus:border-[#7a6ce0] focus:ring-2 focus:ring-[#5b4bdb]/10"
+              className={`h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3
+                text-[11px] text-[#272440] outline-none focus:border-[#7a6ce0]
+                focus:ring-2 focus:ring-[#5b4bdb]/10`}
               value={form.deckId}
               onChange={(event) =>
                 setForm({ ...form, deckId: event.target.value })
@@ -225,7 +229,10 @@ export default function QuizPage({ user, onUserUpdate }) {
                   {emoji.quiz}
                 </span>
                 <span
-                  className={`rounded-full px-2 py-1 text-[8px] font-bold ${quiz.status === "ACTIVE" ? "bg-rose-50 text-rose-600" : "bg-[#eeeaff] text-[#5b4bdb]"}`}
+                  className={`rounded-full px-2 py-1 text-[8px] font-bold
+                    ${quiz.status === "ACTIVE"
+                      ? "bg-rose-50 text-rose-600"
+                      : "bg-[#eeeaff] text-[#5b4bdb]"}`}
                 >
                   {quiz.status}
                 </span>
@@ -307,14 +314,20 @@ function QuizSession({
   const userIsHost = quiz.hostId === user.id;
   return (
     <div className="min-h-[70vh]">
-      <div className="mb-5 flex items-center justify-between rounded-[15px] bg-white px-4 py-3 text-[#211e3d] dark:bg-[#242236] dark:text-[#f4f3fa]">
+      <div
+        className={`mb-5 flex items-center justify-between rounded-[15px] bg-white
+          px-4 py-3 text-[#211e3d] dark:bg-[#242236] dark:text-[#f4f3fa]`}
+      >
         <div className="flex items-center gap-3">
           <button onClick={onClose} className="text-lg text-[#77749a]">
             ×
           </button>
           <b className="text-[12px]">{quiz.title}</b>
           <span
-            className={`rounded-full px-2 py-1 text-[8px] font-bold ${quiz.status === "ACTIVE" ? "bg-rose-50 text-rose-600" : "bg-[#f0edff] text-[#5b4bdb]"}`}
+            className={`rounded-full px-2 py-1 text-[8px] font-bold
+              ${quiz.status === "ACTIVE"
+                ? "bg-rose-50 text-rose-600"
+                : "bg-[#f0edff] text-[#5b4bdb]"}`}
           >
             {quiz.status}
           </span>

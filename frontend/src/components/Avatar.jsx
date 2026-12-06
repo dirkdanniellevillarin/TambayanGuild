@@ -7,7 +7,8 @@ export default function Avatar({ name = "S", size = "size-9", imageUrl = "" }) {
     .toUpperCase();
   return (
     <span
-      className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-[#eeeaff] font-bold text-[#5b4bdb] ${size} text-[10px]`}
+      className={`grid shrink-0 place-items-center overflow-hidden rounded-full
+        bg-[#eeeaff] font-bold text-[#5b4bdb] ${size} text-[10px]`}
     >
       {imageUrl ? (
         <img

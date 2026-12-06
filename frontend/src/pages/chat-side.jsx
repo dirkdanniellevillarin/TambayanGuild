@@ -172,7 +172,11 @@ export default function ChatSide({ user }) {
     }
   }
   return (
-    <aside className="flex min-h-[340px] flex-col rounded-2xl border border-[#e5e4eb] bg-white shadow-sm dark:border-[#39364a] dark:bg-[#242236] dark:text-[#f4f3fa] lg:sticky lg:top-5 lg:h-[calc(100vh-40px)] lg:min-h-0">
+    <aside
+      className={`flex min-h-[340px] flex-col rounded-2xl border border-[#e5e4eb]
+        bg-white shadow-sm dark:border-[#39364a] dark:bg-[#242236]
+        dark:text-[#f4f3fa] lg:sticky lg:top-5 lg:h-[calc(100vh-40px)] lg:min-h-0`}
+    >
       <div className="border-b border-[#f0eef7] p-4">
         <h2 className="m-0 text-[13px] font-bold">Guild chat</h2>
         <p className="mb-2 mt-1 text-[9px] text-[#77749a]">
@@ -182,7 +186,9 @@ export default function ChatSide({ user }) {
           aria-label="Choose guild chat"
           value={guildId}
           onChange={(event) => setGuildId(event.target.value)}
-          className="h-9 w-full rounded-[9px] border border-[#abdcc0] bg-[#d9f7e8] px-2 text-[10px] text-[#174d32] dark:border-[#3b7254] dark:bg-[#234b36] dark:text-[#e7fff0]"
+          className={`h-9 w-full rounded-[9px] border border-[#abdcc0] bg-[#d9f7e8]
+            px-2 text-[10px] text-[#174d32] dark:border-[#3b7254]
+            dark:bg-[#234b36] dark:text-[#e7fff0]`}
         >
           {guilds.map((guild) => (
             <option key={guild.id} value={guild.id}>
@@ -196,7 +202,8 @@ export default function ChatSide({ user }) {
           <button
             onClick={loadOlderMessages}
             disabled={loadingOlder}
-            className="w-full rounded-lg bg-[#f5f3fb] py-2 text-[9px] font-semibold text-[#5b4bdb] disabled:opacity-50"
+            className="w-full rounded-lg bg-[#f5f3fb] py-2 text-[9px]
+              font-semibold text-[#5b4bdb] disabled:opacity-50"
           >
             {loadingOlder
               ? "Loading older messages…"
@@ -239,7 +246,10 @@ export default function ChatSide({ user }) {
               size="size-7"
             />
             <div
-              className={`max-w-[85%] rounded-xl px-3 py-2 ${message.userId === user.id ? "bg-[#5b4bdb] text-white" : "bg-[#d9f7e8] text-[#174d32] dark:bg-[#234b36] dark:text-[#e7fff0]"}`}
+              className={`max-w-[85%] rounded-xl px-3 py-2
+                ${message.userId === user.id
+                  ? "bg-[#5b4bdb] text-white"
+                  : "bg-[#d9f7e8] text-[#174d32] dark:bg-[#234b36] dark:text-[#e7fff0]"}`}
             >
               <b className="block text-[8px]">{message.username}</b>
               <p className="m-0 whitespace-pre-wrap break-words text-[10px]">
