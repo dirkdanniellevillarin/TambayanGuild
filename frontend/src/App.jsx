@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import SignUpPage from "./pages/signup.jsx";
 import LoginPage from "./pages/login.jsx";
+import DashboardPage from "./pages/dashboard.jsx";
 import { api } from "./services/api.js";
 
 export default function App() {
   const [page, setPage] = useState("signup");
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [activePage, setActivePage] = useState("dashboard");
   const authenticated = useRef(false);
 
   useEffect(() => {
@@ -48,7 +50,12 @@ export default function App() {
     authenticated.current = false;
     setUser(null);
     setPage("login");
+    setActivePage("dashboard");
     api("/api/auth/logout", { method: "POST" }).catch(() => {});
+  }
+
+  function navigate(next) {
+    setActivePage(next);
   }
 
   if (checkingSession)
@@ -59,17 +66,27 @@ export default function App() {
     );
 
   // Logged-in app
-  if (user)
+  if (user) {
+    let appPage;
+    switch (activePage) {
+      default:
+        appPage = <DashboardPage user={user} onNavigate={navigate} />;
+    }
+
     return (
-      <div className="grid min-h-screen place-items-center bg-[#f6f5fc] text-sm text-[#211e3d]">
-        <div className="text-center">
-          <p>Logged in as {user.username}</p>
-          <button onClick={handleLogout} className="mt-2 text-rose-500">
-            Log out
-          </button>
+      <div className="min-h-screen bg-[#f6f5fc] p-3 text-[#211e3d] sm:p-5">
+        <div className="mx-auto max-w-[1100px]">
+          <div className="mb-4 flex items-center justify-between text-[11px]">
+            <span>Logged in as {user.username}</span>
+            <button onClick={handleLogout} className="text-rose-500">
+              Log out
+            </button>
+          </div>
+          {appPage}
         </div>
       </div>
     );
+  }
 
   return page === "signup" ? (
     <SignUpPage onSwitchToLogin={() => setPage("login")} />
