@@ -4,6 +4,7 @@ import com.backand.tambayanguild.entity.ChatMessageEntity;
 import com.backand.tambayanguild.repository.ChatMessageRepository;
 import com.backand.tambayanguild.repository.GuildRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -12,6 +13,18 @@ import java.util.List;
 @Service public class ChatService {
  private final ChatMessageRepository messages;private final GuildRepository guilds;private final ProgressService progress;
  public ChatService(ChatMessageRepository messages,GuildRepository guilds,ProgressService progress){this.messages=messages;this.guilds=guilds;this.progress=progress;}
- public List<ChatMessageEntity> history(Long guildId,Long userId){progress.requireMember(guildId,userId);var rows=messages.findTop100ByGuild_IdOrderBySentAtDesc(guildId);java.util.Collections.reverse(rows);return rows;}
+ public ChatPage history(Long guildId,Long userId,Long beforeId,Long afterId,Integer requestedLimit){
+  progress.requireMember(guildId,userId);
+  int limit=requestedLimit==null?15:Math.max(1,Math.min(requestedLimit,15));
+  var pageable=PageRequest.of(0,limit+1);
+  if(afterId!=null){var newer=messages.findByGuild_IdAndIdGreaterThanOrderByIdAsc(guildId,afterId,PageRequest.of(0,limit));return new ChatPage(newer.stream().map(ChatMessageView::from).toList(),false);}
+  var rows=beforeId==null?messages.findByGuild_IdOrderByIdDesc(guildId,pageable):messages.findByGuild_IdAndIdLessThanOrderByIdDesc(guildId,beforeId,pageable);
+  boolean hasMore=rows.size()>limit;
+  if(hasMore)rows=rows.subList(0,limit);
+  java.util.Collections.reverse(rows);
+  return new ChatPage(rows.stream().map(ChatMessageView::from).toList(),hasMore);
+ }
  @Transactional public ChatMessageEntity send(Long guildId,Long userId,String content){if(content==null||content.isBlank()||content.length()>2000)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Message must contain 1 to 2000 characters");var member=progress.requireMember(guildId,userId);var guild=guilds.findById(guildId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Guild not found"));return messages.save(new ChatMessageEntity(guild,member.getUser(),content.trim()));}
+ public record ChatPage(List<ChatMessageView> messages,boolean hasMore){}
+ public record ChatMessageView(Long id,Long guildId,Long userId,String username,String content,java.time.LocalDateTime sentAt){static ChatMessageView from(ChatMessageEntity row){return new ChatMessageView(row.getId(),row.getGuildId(),row.getUserId(),row.getUsername(),row.getContent(),row.getSentAt());}}
 }

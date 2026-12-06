@@ -1,1 +1,59 @@
 @import "tailwindcss";
+
+.dark .app-main {
+  background-color: #171525;
+}
+
+.dark .app-panel {
+  background-color: #242136;
+  border-color: #39344f;
+  color: #f4f1ff;
+}
+
+.dark .app-main [class*="bg-white"] {
+  background-color: #242136;
+}
+
+.dark .app-main [class*="bg-[#f6f5fc]"],
+.dark .app-main [class*="bg-[#f7f6fc]"],
+.dark .app-main [class*="bg-[#f8f7fd]"],
+.dark .app-main [class*="bg-[#f5f3fb]"],
+.dark .app-main [class*="bg-[#f4f2ff]"] {
+  background-color: #302b45;
+}
+
+.dark .app-main [class*="border-[#e9e6f4]"],
+.dark .app-main [class*="border-[#dedaf8]"] {
+  border-color: #49425f;
+}
+
+.dark .app-main [class*="text-[#211e3d]"],
+.dark .app-main [class*="text-[#272440]"],
+.dark .app-main [class*="text-[#4a476b]"],
+.dark .app-main [class*="text-[#5d597e]"],
+.dark .app-main [class*="text-[#5c587c]"] {
+  color: #f4f1ff;
+}
+
+.dark .app-main input,
+.dark .app-main textarea,
+.dark .app-main select {
+  background-color: #302b45;
+  border-color: #49425f;
+  color: #f4f1ff;
+}
+
+.dark .auth-page {
+  background-color: #171525;
+  color: #f4f1ff;
+}
+
+.dark .auth-page main {
+  color: #f4f1ff;
+}
+
+.dark .auth-page input {
+  background-color: #302b45;
+  border-color: #49425f;
+  color: #f4f1ff;
+}

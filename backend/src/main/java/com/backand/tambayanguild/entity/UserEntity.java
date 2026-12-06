@@ -50,7 +50,8 @@ public class UserEntity {
     @Column(nullable = false)
     private int bestStreak = 0;
 
-    @Column(length = 500)
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
     private String avatarUrl;
 
     //GuildEntity owner
