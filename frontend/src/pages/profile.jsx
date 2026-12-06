@@ -178,7 +178,6 @@ function makeSmallAvatar(file) {
           return;
         }
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        // Keep the saved image small enough for a profile avatar.
         resolve(canvas.toDataURL("image/jpeg", 0.5));
       };
       image.src = reader.result;
