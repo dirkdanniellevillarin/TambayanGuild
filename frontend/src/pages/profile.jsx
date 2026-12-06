@@ -18,6 +18,7 @@ export default function ProfilePage({ user, onUserUpdate }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     Promise.all([api("/api/session"), api("/api/session/badges")])
       .then(([me, badgeRows]) => {
@@ -30,12 +31,14 @@ export default function ProfilePage({ user, onUserUpdate }) {
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
+
   useEffect(() => {
     if (!avatarFile) return;
     const previewUrl = URL.createObjectURL(avatarFile);
     setAvatarPreview(previewUrl);
     return () => URL.revokeObjectURL(previewUrl);
   }, [avatarFile]);
+  
   async function save(event) {
     event.preventDefault();
     setError("");

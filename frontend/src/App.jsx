@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import SignUpPage from "./pages/signup.jsx";
 import LoginPage from "./pages/login.jsx";
 import DashboardPage from "./pages/dashboard.jsx";
@@ -45,20 +45,14 @@ export default function App() {
   const [darkMode, setDarkMode] = useState(
     () => localStorage.getItem("tambayan-theme") === "dark",
   );
-  const isLoggedIn = useRef(false);
 
   useEffect(() => {
     localStorage.setItem("tambayan-theme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
   useEffect(() => {
-    isLoggedIn.current = Boolean(user);
-  }, [user]);
-
-  useEffect(() => {
     function checkLoginSession() {
-      if (!isLoggedIn.current) return;
-      isLoggedIn.current = false;
+      if (!user) return;
       setUser(null);
       setPage("login");
       setEditingDeck(null);
@@ -66,7 +60,7 @@ export default function App() {
     window.addEventListener("app:unauthorized", checkLoginSession);
     return () =>
       window.removeEventListener("app:unauthorized", checkLoginSession);
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     let isMounted = true;
@@ -93,7 +87,6 @@ export default function App() {
   }
 
   function logout() {
-    isLoggedIn.current = false;
     setUser(null);
     setPage("login");
     setEditingDeck(null);

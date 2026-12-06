@@ -44,7 +44,7 @@ export default function GuildsPage({ user }) {
       .then((guildRows) => {
         if (isMounted) setMembers(guildRows || []);
       })
-      .catch((event) => {
+      .catch((error) => {
         if (isMounted) setError(error.message);
       });
     return () => {

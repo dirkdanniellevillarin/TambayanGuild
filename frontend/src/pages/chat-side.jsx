@@ -4,6 +4,7 @@ import Avatar from "../components/Avatar.jsx";
 
 export default function ChatSide({ user }) {
   const [guilds, setGuilds] = useState([]);
+  const [guildMembers, setGuildMembers] = useState([]);
   const [guildId, setGuildId] = useState("");
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
@@ -22,14 +23,31 @@ export default function ChatSide({ user }) {
         setGuilds(rows || []);
         if (rows?.length) setGuildId(String(rows[0].id));
       })
-      .catch((event) => {
-        if (isMounted && e.name !== "AbortError") setError(error.message);
+      .catch((error) => {
+        if (isMounted && error.name !== "AbortError") setError(error.message);
       });
     return () => {
       isMounted = false;
       chatRequest.abort();
     };
   }, []);
+  useEffect(() => {
+    if (!guildId) {
+      setGuildMembers([]);
+      return;
+    }
+    let isMounted = true;
+    api(`/api/guild-members/getMembersByGuild/${guildId}`)
+      .then((members) => {
+        if (isMounted) setGuildMembers(members || []);
+      })
+      .catch((error) => {
+        if (isMounted) setError(error.message);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [guildId]);
   useEffect(() => {
     if (!guildId) {
       setMessages([]);
@@ -55,14 +73,16 @@ export default function ChatSide({ user }) {
           timer = window.setTimeout(checkNewMessages, 10000);
         }
       } catch (error) {
-        if (isMounted && e.name !== "AbortError") setError(error.message);
+        if (isMounted && error.name !== "AbortError") setError(error.message);
       } finally {
         if (isMounted) setLoadingHistory(false);
       }
     }
     async function checkNewMessages() {
       if (!isMounted) return;
-      const newestMessageId = currentMessages.current.at(-1)?.id || 0;
+      const newestMessageId = currentMessages.current.length
+        ? currentMessages.current[currentMessages.current.length - 1].id
+        : 0;
       try {
         const result = await api(
           `/api/guilds/${guildId}/chat?afterId=${newestMessageId}&limit=15`,
@@ -93,7 +113,7 @@ export default function ChatSide({ user }) {
         }
         if (isMounted) timer = window.setTimeout(checkNewMessages, 10000);
       } catch (error) {
-        if (isMounted && e.name !== "AbortError" && e.status !== 401) {
+        if (isMounted && error.name !== "AbortError" && error.status !== 401) {
           setError(error.message);
           timer = window.setTimeout(checkNewMessages, 20000);
         }
@@ -208,7 +228,16 @@ export default function ChatSide({ user }) {
             key={message.id}
             className={`flex gap-2 ${message.userId === user.id ? "flex-row-reverse" : ""}`}
           >
-            <Avatar name={message.username} size="size-7" />
+            <Avatar
+              name={message.username}
+              imageUrl={
+                message.userId === user.id
+                  ? user.avatarUrl || ""
+                  : guildMembers.find((member) => member.userId === message.userId)
+                      ?.avatarUrl || ""
+              }
+              size="size-7"
+            />
             <div
               className={`max-w-[85%] rounded-xl px-3 py-2 ${message.userId === user.id ? "bg-[#5b4bdb] text-white" : "bg-[#d9f7e8] text-[#174d32] dark:bg-[#234b36] dark:text-[#e7fff0]"}`}
             >

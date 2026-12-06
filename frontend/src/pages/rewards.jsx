@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, apiPost } from "../services/api.js";
 import Panel from "../components/Panel.jsx";
 import PageHeading from "../components/PageHeading.jsx";
@@ -13,7 +13,7 @@ export default function RewardsPage({ user, onUserUpdate }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const loadRewards = useCallback(async () => {
+  async function loadRewards() {
     const [storeRows, ownedRows, me] = await Promise.all([
       api("/api/rewards/store"),
       api(`/api/rewards/users/${user.id}`),
@@ -23,12 +23,12 @@ export default function RewardsPage({ user, onUserUpdate }) {
     setOwned(ownedRows || []);
     setProfile(me);
     onUserUpdate?.(me);
-  }, [user.id, onUserUpdate]);
+  }
   useEffect(() => {
     loadRewards()
-      .catch((event) => setError(error.message))
+      .catch((error) => setError(error.message))
       .finally(() => setLoading(false));
-  }, [loadRewards]);
+  }, [user.id]);
   async function buyReward(code) {
     setError("");
     setNotice("");

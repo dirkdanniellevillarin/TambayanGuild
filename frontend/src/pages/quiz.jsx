@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, apiPost } from "../services/api.js";
 import Panel from "../components/Panel.jsx";
 import PageHeading from "../components/PageHeading.jsx";
@@ -48,9 +48,8 @@ export default function QuizPage({ user }) {
   useEffect(() => {
     loadQuizzes();
   }, []);
-  const availableGuildDecks = useMemo(
-    () => decks.filter((deck) => String(deck.guildId) === selectedGuild),
-    [decks, selectedGuild],
+  const availableGuildDecks = decks.filter(
+    (deck) => String(deck.guildId) === selectedGuild,
   );
   useEffect(() => {
     if (availableGuildDecks.length)
@@ -102,15 +101,15 @@ export default function QuizPage({ user }) {
     event.preventDefault();
     setError("");
     try {
-      const answerMap = Object.fromEntries(
-        (active.questions || []).map((q) => [q.id, answers[q.id] || ""]),
-      );
+      const answerMap = {};
+      (active.questions || []).forEach((question) => {
+        answerMap[question.id] = answers[question.id] || "";
+      });
       const quizResult = await apiPost(
         `/api/group-quizzes/${active.id}/submit`,
         { answers: answerMap },
       );
       const quizScores = await api(`/api/group-quizzes/${active.id}/results`);
-      setViewingResults(false);
       setViewingResults(false);
       setResult({ ...quizResult, rows: quizScores.results || [] });
       await loadQuizzes();

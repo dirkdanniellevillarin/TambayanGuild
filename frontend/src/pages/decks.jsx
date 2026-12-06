@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, apiPost } from "../services/api.js";
 import Panel from "../components/Panel.jsx";
 import DeckCard from "../components/DeckCard.jsx";
@@ -52,13 +52,9 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
   useEffect(() => {
     loadDecks();
   }, []);
-  const guildDecks = useMemo(
-    () =>
-      guildId
-        ? decks.filter((deck) => String(deck.guildId) === guildId)
-        : decks,
-    [decks, guildId],
-  );
+  const guildDecks = guildId
+    ? decks.filter((deck) => String(deck.guildId) === guildId)
+    : decks;
 
   async function saveDeck(event) {
     event.preventDefault();
