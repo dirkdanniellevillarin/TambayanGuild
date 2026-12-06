@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+<<<<<<< HEAD
 .dark .app-main {
   background-color: #171525;
 }
@@ -56,4 +57,22 @@
   background-color: #302b45;
   border-color: #49425f;
   color: #f4f1ff;
+=======
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-up: fade-up 400ms var(--ease-out) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+>>>>>>> 4745a0b (style(frontend): update app layout and Tailwind styles)
 }
