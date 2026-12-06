@@ -162,7 +162,7 @@ export default function ChatSide({ user }) {
           aria-label="Choose guild chat"
           value={guildId}
           onChange={(event) => setGuildId(event.target.value)}
-          className="h-9 w-full rounded-[9px] border border-[#dedaf8] bg-white px-2 text-[10px]"
+          className="h-9 w-full rounded-[9px] border border-[#abdcc0] bg-[#d9f7e8] px-2 text-[10px] text-[#174d32] dark:border-[#3b7254] dark:bg-[#234b36] dark:text-[#e7fff0]"
         >
           {guilds.map((guild) => (
             <option key={guild.id} value={guild.id}>
@@ -210,7 +210,7 @@ export default function ChatSide({ user }) {
           >
             <Avatar name={message.username} size="size-7" />
             <div
-              className={`max-w-[85%] rounded-xl px-3 py-2 ${message.userId === user.id ? "bg-[#5b4bdb] text-white" : "bg-[#f5f3fb] text-[#272440]"}`}
+              className={`max-w-[85%] rounded-xl px-3 py-2 ${message.userId === user.id ? "bg-[#5b4bdb] text-white" : "bg-[#d9f7e8] text-[#174d32] dark:bg-[#234b36] dark:text-[#e7fff0]"}`}
             >
               <b className="block text-[8px]">{message.username}</b>
               <p className="m-0 whitespace-pre-wrap break-words text-[10px]">

@@ -1,4 +1,5 @@
 import logo from "../assets/Logo.png";
+import Avatar from "./Avatar.jsx";
 
 export default function Sidebar({
   user,
@@ -10,13 +11,6 @@ export default function Sidebar({
   darkMode,
   onToggleDarkMode,
 }) {
-  const initials = (user.username || "S")
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
   return (
     <aside className="flex flex-col rounded-2xl border border-[#e5e4eb] bg-white p-4 shadow-sm dark:border-[#39364a] dark:bg-[#242236] dark:text-[#f4f3fa] lg:sticky lg:top-5 lg:h-[calc(100vh-40px)]">
       <div className="mb-5 flex items-center gap-2 px-2">
@@ -45,9 +39,7 @@ export default function Sidebar({
         {darkMode ? "Light mode" : "Dark mode"}
       </button>
       <div className="mt-auto hidden items-center gap-2 rounded-xl bg-[#f7f7fa] p-3 dark:bg-[#302d43] lg:flex">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#eeeaff] text-[10px] font-bold text-[#5b4bdb]">
-          {initials}
-        </span>
+        <Avatar name={user.username || "Student"} imageUrl={user.avatarUrl || ""} size="size-8" />
         <div className="min-w-0 flex-1">
           <b className="block truncate text-[9px]">{user.username}</b>
           <span className="text-[8px] text-[#77749a]">{user.xp || 0} XP</span>

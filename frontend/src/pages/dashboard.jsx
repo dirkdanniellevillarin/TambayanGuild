@@ -84,10 +84,10 @@ export default function DashboardPage({ user, onNavigate }) {
           ].map(([value, label]) => (
             <div
               key={label}
-              className="flex min-h-[84px] flex-col justify-center rounded-[16px] bg-white px-2 text-center"
+              className="flex min-h-[84px] flex-col justify-center rounded-[16px] bg-white px-2 text-center text-[#25243a] dark:bg-[#302d43] dark:text-[#f4f3fa]"
             >
               <b className="text-[22px] leading-tight">{value}</b>
-              <span className="mt-1 text-[9px] text-[#797697]">{label}</span>
+              <span className="mt-1 text-[9px] text-[#797697] dark:text-[#c4c1d4]">{label}</span>
             </div>
           ))}
         </div>
@@ -108,7 +108,7 @@ export default function DashboardPage({ user, onNavigate }) {
             .map(({ quest, progress, completed }) => (
               <div key={quest.id} className="mt-4">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-[#5d597e]">
+                  <span className="text-[10px] text-[#5d597e] dark:text-[#c4c1d4]">
                     {quest.name} · {progress}/{quest.targetCount}
                   </span>
                   <span className="text-[10px] font-bold text-[#eaa100]">
@@ -128,17 +128,17 @@ export default function DashboardPage({ user, onNavigate }) {
             </p>
           )}
         </Panel>
-        <Panel className="bg-[#ebe8ff]">
+        <Panel className="bg-[#ebe8ff] dark:bg-[#242236]">
           <h3 className="m-0 text-[12px] font-bold">Your guilds</h3>
           {guilds.slice(0, 2).map((guild) => (
             <button
               key={guild.id}
               onClick={() => onNavigate("guilds")}
-              className="mt-3 flex w-full items-center justify-between rounded-xl bg-white/70 px-3 py-2 text-left"
+              className="mt-3 flex w-full items-center justify-between rounded-xl bg-white/70 px-3 py-2 text-left dark:bg-[#302d43] dark:text-[#f4f3fa]"
             >
               <span>
                 <b className="block text-[11px]">{guild.name}</b>
-                <span className="text-[9px] text-[#77749a]">
+                <span className="text-[9px] text-[#77749a] dark:text-[#c4c1d4]">
                   {guild.description || "Study together"}
                 </span>
               </span>
@@ -169,14 +169,14 @@ export default function DashboardPage({ user, onNavigate }) {
               title={badge.description}
               className="flex w-14 flex-col items-center gap-1"
             >
-              <span className="grid size-10 place-items-center rounded-full bg-[#fff4d8] text-lg">
+              <span className="grid size-10 place-items-center rounded-full bg-[#fff4d8] text-lg dark:bg-[#302d43]">
                 {badge.code?.includes("STREAK")
                   ? emoji.fire
                   : badge.code?.includes("XP")
                     ? emoji.quiz
                     : emoji.medal}
               </span>
-              <span className="text-center text-[8px] text-[#5c587c]">
+              <span className="text-center text-[8px] text-[#5c587c] dark:text-[#c4c1d4]">
                 {badge.name}
               </span>
             </div>
