@@ -38,16 +38,22 @@ export default function Sidebar({
       >
         {darkMode ? "Light mode" : "Dark mode"}
       </button>
-      <div className="mt-auto hidden items-center gap-2 rounded-xl bg-[#f7f7fa] p-3 dark:bg-[#302d43] lg:flex">
-        <Avatar name={user.username || "Student"} imageUrl={user.avatarUrl || ""} size="size-8" />
-        <div className="min-w-0 flex-1">
-          <b className="block truncate text-[9px]">{user.username}</b>
-          <span className="text-[8px] text-[#77749a]">{user.xp || 0} XP</span>
-        </div>
+      <div className="mt-auto hidden min-h-24 rounded-xl bg-[#f7f7fa] p-4 dark:bg-[#302d43] lg:block">
+        <button
+          onClick={() => onNavigate("profile")}
+          aria-label="Open your profile"
+          className="flex w-full items-start gap-2 text-left"
+        >
+          <Avatar name={user.username || "Student"} imageUrl={user.avatarUrl || ""} size="size-10" />
+          <span className="min-w-0 flex-1">
+            <b className="block truncate text-[10px]">{user.username}</b>
+            <span className="text-[9px] text-[#77749a]">{user.xp || 0} XP</span>
+          </span>
+        </button>
         <button
           onClick={onLogout}
           title="Log out"
-          className="text-[9px] text-rose-500"
+          className="ml-14 mt-1 block text-[10px] text-rose-500"
         >
           Log out
         </button>

@@ -8,7 +8,7 @@ import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
 import emoji from "../assets/emoji.js";
 
-export default function QuizPage({ user }) {
+export default function QuizPage({ user, onUserUpdate }) {
   const [quizzes, setQuizzes] = useState([]);
   const [guilds, setGuilds] = useState([]);
   const [decks, setDecks] = useState([]);
@@ -109,6 +109,10 @@ export default function QuizPage({ user }) {
         `/api/group-quizzes/${active.id}/submit`,
         { answers: answerMap },
       );
+      try {
+        const updatedUser = await api("/api/session");
+        onUserUpdate?.(updatedUser);
+      } catch {}
       const quizScores = await api(`/api/group-quizzes/${active.id}/results`);
       setViewingResults(false);
       setResult({ ...quizResult, rows: quizScores.results || [] });
@@ -162,7 +166,7 @@ export default function QuizPage({ user }) {
               }
             />
             <select
-              className="h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3 text-[11px]"
+              className="h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3 text-[11px] text-[#272440] outline-none focus:border-[#7a6ce0] focus:ring-2 focus:ring-[#5b4bdb]/10"
               value={selectedGuild}
               onChange={(event) => {
                 setSelectedGuild(event.target.value);
@@ -177,7 +181,7 @@ export default function QuizPage({ user }) {
             </select>
             <select
               required
-              className="h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3 text-[11px]"
+              className="h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3 text-[11px] text-[#272440] outline-none focus:border-[#7a6ce0] focus:ring-2 focus:ring-[#5b4bdb]/10"
               value={form.deckId}
               onChange={(event) =>
                 setForm({ ...form, deckId: event.target.value })
@@ -303,7 +307,7 @@ function QuizSession({
   const userIsHost = quiz.hostId === user.id;
   return (
     <div className="min-h-[70vh]">
-      <div className="mb-5 flex items-center justify-between rounded-[15px] bg-white px-4 py-3">
+      <div className="mb-5 flex items-center justify-between rounded-[15px] bg-white px-4 py-3 text-[#211e3d] dark:bg-[#242236] dark:text-[#f4f3fa]">
         <div className="flex items-center gap-3">
           <button onClick={onClose} className="text-lg text-[#77749a]">
             ×

@@ -121,7 +121,7 @@ export default function App() {
         );
         break;
       case "quiz":
-        appPage = <QuizPage user={user} />;
+        appPage = <QuizPage user={user} onUserUpdate={updateUserInfo} />;
         break;
       case "quests":
         appPage = <QuestsPage />;

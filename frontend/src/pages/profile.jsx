@@ -73,7 +73,7 @@ export default function ProfilePage({ user, onUserUpdate }) {
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(220px,.75fr)_minmax(0,1.5fr)]">
           <Panel className="flex flex-col items-center text-center">
-            <Avatar name={profile.username} size="size-20" imageUrl={avatarPreview || profile.avatarUrl} />
+            <Avatar name={profile.username} size="size-28" imageUrl={avatarPreview || profile.avatarUrl} />
             <h3 className="mb-1 mt-3 text-[15px] font-bold">
               {profile.username}
             </h3>
@@ -98,12 +98,12 @@ export default function ProfilePage({ user, onUserUpdate }) {
                     onChange={(e) => setName(e.target.value)}
                   />
                 </label>
-                <label className="block text-[10px] font-medium">
+                <label className="block text-[11px] font-semibold text-[#211e3d] dark:text-[#f4f3fa]">
                   Choose a photo from your device
                   <input
                     type="file"
                     accept="image/*"
-                    className="mt-1 block w-full text-[10px]"
+                    className="mt-2 block w-full cursor-pointer rounded-lg border border-[#dedaf8] bg-white p-2 text-[10px] text-[#4a476b] file:mr-3 file:rounded-md file:border-0 file:bg-[#5b4bdb] file:px-3 file:py-2 file:font-semibold file:text-white hover:file:bg-[#4e3fc2] dark:border-[#49425f] dark:bg-[#302b45] dark:text-[#f4f1ff]"
                     onChange={(event) => {
                       const file = event.target.files?.[0];
                       if (!file) return;
@@ -115,7 +115,7 @@ export default function ProfilePage({ user, onUserUpdate }) {
                       setAvatarFile(file);
                     }}
                   />
-                  <span className="mt-1 block text-[9px] text-[#77749a]">Select an image file. It will be resized before it is saved.</span>
+                  <span className="mt-2 block text-[9px] font-normal text-[#77749a] dark:text-[#c4c1d4]">Select an image file. It will be resized before it is saved.</span>
                 </label>
                 {notice && (
                   <p className="m-0 text-[10px] text-emerald-700">{notice}</p>
