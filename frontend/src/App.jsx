@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import SignUpPage from "./pages/signup.jsx";
 import LoginPage from "./pages/login.jsx";
 import DashboardPage from "./pages/dashboard.jsx";
+import QuestsPage from "./pages/quests.jsx";
 import { api } from "./services/api.js";
+
+const navigation = [
+  ["dashboard", "Dashboard"],
+  ["quests", "Quests"],
+];
 
 export default function App() {
   const [page, setPage] = useState("signup");
@@ -66,9 +72,11 @@ export default function App() {
     );
 
   // Logged-in app
-  if (user) {
     let appPage;
     switch (activePage) {
+      case "quests":
+        appPage = <QuestsPage />;
+        break;
       default:
         appPage = <DashboardPage user={user} onNavigate={navigate} />;
     }
@@ -82,6 +90,17 @@ export default function App() {
               Log out
             </button>
           </div>
+          <nav className="mb-4 flex flex-wrap gap-2 text-[11px]">
+            {navigation.map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => navigate(key)}
+                className={`rounded-full px-3 py-1.5 font-semibold ${activePage === key ? "bg-[#5b4bdb] text-white" : "bg-white text-[#4a476b]"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
           {appPage}
         </div>
       </div>
@@ -93,4 +112,3 @@ export default function App() {
   ) : (
     <LoginPage onSwitchToSignUp={() => setPage("signup")} onLogin={setUser} />
   );
-}
