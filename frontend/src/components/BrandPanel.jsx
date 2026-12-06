@@ -1,4 +1,5 @@
 import emoji from "../assets/emoji.js";
+import logo from "../assets/Logo.png";
 
 export default function BrandPanel() {
   return (
@@ -8,7 +9,11 @@ export default function BrandPanel() {
           className="mb-[14px] grid size-10 place-items-center rounded-full bg-white/20 text-xl md:mb-[22px] md:size-[46px]"
           aria-hidden="true"
         >
-          {emoji.shield}
+          <img
+            src={logo}
+            alt="Tambayan Guild logo"
+            className="size-8 rounded-[10px] object-contain"
+          />
         </div>
         <h1 className="mb-3 text-[clamp(27px,7vw,35px)] font-extrabold leading-[1.13] tracking-[-1.1px] md:text-[clamp(30px,3vw,42px)]">
           Study together.
