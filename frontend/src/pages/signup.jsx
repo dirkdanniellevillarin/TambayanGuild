@@ -1,4 +1,5 @@
 import { useState } from "react";
+import BrandPanel from "../components/BrandPanel.jsx";
 
 export default function SignUpPage({ onSwitchToLogin }) {
   const [form, setForm] = useState({
@@ -10,26 +11,25 @@ export default function SignUpPage({ onSwitchToLogin }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+  }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
     setError("");
     setSuccess("");
     setSubmitting(true);
 
     try {
-      const res = await fetch("/api/auth/register", {
+      const response = await fetch("/api/auth/register", {
         method: "POST",
-        credentials: "include",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify(form),
       });
-
-      const responseText = await res.text();
+      const responseText = await response.text();
       let data = {};
       try {
         data = responseText ? JSON.parse(responseText) : {};
@@ -37,7 +37,7 @@ export default function SignUpPage({ onSwitchToLogin }) {
         data = { message: responseText };
       }
 
-      if (!res.ok) {
+      if (!response.ok) {
         setError(
           data.detail ||
             data.message ||
@@ -47,148 +47,120 @@ export default function SignUpPage({ onSwitchToLogin }) {
         return;
       }
 
-      localStorage.setItem("tambayanGuildUser", JSON.stringify(data));
       setSuccess("Account created! You can now log in.");
       setForm({ displayName: "", email: "", password: "" });
     } catch {
-      setError("Unable to reach server on port 8081.");
+      setError(
+        "Unable to reach the server. Make sure the backend is running on port 8081.",
+      );
     } finally {
       setSubmitting(false);
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-[42%_58%] bg-[#f4f3fa] text-[#111827]">
-      {/* Left Brand Panel */}
-      <aside className="flex flex-col justify-center px-8 py-12 sm:px-14 lg:px-16 bg-[#5943e3] text-white">
-        <div className="max-w-md w-full mx-auto lg:mx-0">
-          <div className="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center mb-7">
-            <span className="text-lg" aria-hidden="true">
-              🛡️
-            </span>
-          </div>
-
-          <h1 className="text-4xl sm:text-[42px] font-extrabold tracking-tight leading-[1.14] mb-4">
-            Study together.
-            <br />
-            Level up together.
-          </h1>
-
-          <p className="text-sm sm:text-[15px] text-indigo-100/90 leading-relaxed mb-7">
-            Tambayan Guild turns group study into a team campaign with shared
-            decks, live trivia, and daily quests.
-          </p>
-
-          <ul className="space-y-3 text-sm text-indigo-50">
-            <li className="flex items-center gap-2.5">
-              <span aria-hidden="true">👥</span>
-              <span>Shared flashcard decks</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <span aria-hidden="true">⚡</span>
-              <span>Real-time multiplayer trivia</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <span aria-hidden="true">🔥</span>
-              <span>Daily quests, XP &amp; leaderboards</span>
-            </li>
-          </ul>
-        </div>
-      </aside>
-
-      {/* Right Sign-Up Form Panel */}
-      <main className="flex items-center justify-center px-6 py-12 sm:px-12">
-        <div className="w-full max-w-[380px]">
-          <div className="mb-7">
-            <h2 className="text-[28px] font-bold tracking-tight text-[#111827] mb-1.5">
+    <div className="auth-page grid min-h-screen grid-cols-1 bg-[#f6f5fd] text-[#20203a] md:grid-cols-[42%_58%]">
+      <BrandPanel />
+      <main className="flex items-center justify-center px-6 py-[42px] md:px-7 md:py-12">
+        <div className="w-full max-w-[410px]">
+          <header className="mb-[25px]">
+            <h2 className="mb-[7px] text-[29px] font-bold leading-[1.2] tracking-[-.65px] text-[#20203a]">
               Create your account
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <p className="m-0 text-[13px] text-[#77778d]">
               Join a guild and start earning XP with your classmates.
             </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
+          </header>
+          <form onSubmit={handleSubmit}>
+            <div className="mb-[17px]">
               <label
+                className="mb-[7px] block text-xs font-semibold text-[#404057]"
                 htmlFor="displayName"
-                className="block text-xs font-medium text-slate-700 mb-1.5"
               >
                 Display name
               </label>
               <input
+                className="h-[46px] w-full rounded-[9px] border border-[#e1e0ed] bg-white px-[13px] text-[13px] text-[#28283f] outline-none transition placeholder:text-[#aaa9bb] focus:border-[#6754e7] focus:ring-[3px] focus:ring-[#6754e7]/15"
                 id="displayName"
                 name="displayName"
                 type="text"
                 required
+                maxLength={60}
+                autoComplete="nickname"
                 placeholder="e.g. Alex the Scholar"
                 value={form.displayName}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#5943e3] focus:outline-none focus:ring-2 focus:ring-[#5943e3]/20"
               />
             </div>
-
-            <div>
+            <div className="mb-[17px]">
               <label
-                htmlFor="email"
-                className="block text-xs font-medium text-slate-700 mb-1.5"
+                className="mb-[7px] block text-xs font-semibold text-[#404057]"
+                htmlFor="signup-email"
               >
                 School email
               </label>
               <input
-                id="email"
+                className="h-[46px] w-full rounded-[9px] border border-[#e1e0ed] bg-white px-[13px] text-[13px] text-[#28283f] outline-none transition placeholder:text-[#aaa9bb] focus:border-[#6754e7] focus:ring-[3px] focus:ring-[#6754e7]/15"
+                id="signup-email"
                 name="email"
                 type="email"
                 required
+                autoComplete="email"
                 placeholder="you@school.edu"
                 value={form.email}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#5943e3] focus:outline-none focus:ring-2 focus:ring-[#5943e3]/20"
               />
             </div>
-
-            <div>
+            <div className="mb-[17px]">
               <label
-                htmlFor="password"
-                className="block text-xs font-medium text-slate-700 mb-1.5"
+                className="mb-[7px] block text-xs font-semibold text-[#404057]"
+                htmlFor="signup-password"
               >
                 Password
               </label>
               <input
-                id="password"
+                className="h-[46px] w-full rounded-[9px] border border-[#e1e0ed] bg-white px-[13px] text-[13px] text-[#28283f] outline-none transition placeholder:text-[#aaa9bb] focus:border-[#6754e7] focus:ring-[3px] focus:ring-[#6754e7]/15"
+                id="signup-password"
                 name="password"
                 type="password"
                 required
                 minLength={8}
+                autoComplete="new-password"
                 placeholder="At least 8 characters"
                 value={form.password}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#5943e3] focus:outline-none focus:ring-2 focus:ring-[#5943e3]/20"
               />
             </div>
-
             {error && (
-              <p className="text-xs font-medium text-red-600">{error}</p>
+              <p
+                className="mb-[10px] text-xs leading-[1.5] text-[#b42336]"
+                role="alert"
+              >
+                {error}
+              </p>
             )}
             {success && (
-              <p className="text-xs font-medium text-emerald-700">{success}</p>
+              <p
+                className="mb-[10px] text-xs leading-[1.5] text-[#07854a]"
+                role="status"
+              >
+                {success}
+              </p>
             )}
-
             <button
+              className="mt-1 min-h-[45px] w-full rounded-[9px] border-0 bg-[#5b48df] text-[13px] font-semibold text-white transition hover:bg-[#4d3acd] disabled:cursor-wait disabled:opacity-70"
               type="submit"
               disabled={submitting}
-              className="w-full rounded-lg bg-[#5943e3] hover:bg-[#4934cc] disabled:opacity-60 text-white font-semibold text-sm py-2.5 px-4 transition-colors cursor-pointer mt-1"
             >
-              {submitting ? "Creating account..." : "Create account"}
+              {submitting ? "Creating account…" : "Create account"}
             </button>
           </form>
-
-          <p className="mt-5 text-center text-xs text-slate-500">
+          <p className="mt-[18px] text-center text-xs text-[#858499]">
             Already have an account?{" "}
             <button
+              className="border-0 bg-transparent p-0 font-semibold text-[#5541d5] hover:underline"
               type="button"
               onClick={onSwitchToLogin}
-              className="font-semibold text-[#5943e3] hover:underline cursor-pointer"
             >
               Log in
             </button>
