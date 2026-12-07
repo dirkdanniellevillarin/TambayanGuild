@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, apiPost } from "../services/api.js";
 import Avatar from "../components/Avatar.jsx";
-
 export default function ChatSide({ user }) {
   const [guilds, setGuilds] = useState([]);
   const [guildMembers, setGuildMembers] = useState([]);
@@ -17,18 +16,35 @@ export default function ChatSide({ user }) {
   useEffect(() => {
     const chatRequest = new AbortController();
     let isMounted = true;
-    api("/api/guilds", { signal: chatRequest.signal })
-      .then((rows) => {
+    async function loadGuilds(selectedId = "") {
+      try {
+        const rows = await api("/api/guilds", {
+          signal: chatRequest.signal,
+        });
         if (!isMounted) return;
         setGuilds(rows || []);
-        if (rows?.length) setGuildId(String(rows[0].id));
-      })
-      .catch((error) => {
+        setGuildId((currentId) => {
+          if (selectedId && rows?.some((guild) => String(guild.id) === String(selectedId))) {
+            return String(selectedId);
+          }
+          if (rows?.some((guild) => String(guild.id) === currentId)) {
+            return currentId;
+          }
+          return rows?.length ? String(rows[0].id) : "";
+        });
+      } catch (error) {
         if (isMounted && error.name !== "AbortError") setError(error.message);
-      });
+      }
+    }
+    function handleGuildJoined(event) {
+      loadGuilds(event.detail?.guildId || "");
+    }
+    loadGuilds();
+    window.addEventListener("app:guild-joined", handleGuildJoined);
     return () => {
       isMounted = false;
       chatRequest.abort();
+      window.removeEventListener("app:guild-joined", handleGuildJoined);
     };
   }, []);
   useEffect(() => {
@@ -133,7 +149,7 @@ export default function ChatSide({ user }) {
       return;
     const oldestMessageId = messages[0].id;
     const container = messageBox.current;
-    const previousHeight = container?.scrollHeight || 0;
+      const previousHeight = container?.scrollHeight || 0;
     const previousTop = container?.scrollTop || 0;
     setLoadingOlder(true);
     try {
@@ -198,6 +214,7 @@ export default function ChatSide({ user }) {
         </select>
       </div>
       <div ref={messageBox} className="flex-1 space-y-3 overflow-y-auto p-3">
+
         {hasOlderMessages && (
           <button
             onClick={loadOlderMessages}
@@ -210,21 +227,25 @@ export default function ChatSide({ user }) {
               : "Load 15 older messages"}
           </button>
         )}
+
         {loadingHistory && (
           <p className="py-5 text-center text-[10px] text-[#77749a]">
             Loading recent messages…
           </p>
         )}
+
         {error && (
           <p className="rounded-lg bg-rose-50 p-2 text-[9px] text-rose-700">
             {error}
           </p>
         )}
+
         {!guilds.length && (
           <p className="py-8 text-center text-[10px] text-[#77749a]">
             Join or create a guild to use chat.
           </p>
         )}
+
         {guilds.length > 0 && !loadingHistory && !messages.length && (
           <p className="py-8 text-center text-[10px] text-[#77749a]">
             No messages yet. Say hello!
@@ -235,6 +256,7 @@ export default function ChatSide({ user }) {
             key={message.id}
             className={`flex gap-2 ${message.userId === user.id ? "flex-row-reverse" : ""}`}
           >
+
             <Avatar
               name={message.username}
               imageUrl={
@@ -245,6 +267,7 @@ export default function ChatSide({ user }) {
               }
               size="size-7"
             />
+
             <div
               className={`max-w-[85%] rounded-xl px-3 py-2
                 ${message.userId === user.id
@@ -256,6 +279,7 @@ export default function ChatSide({ user }) {
                 {message.content}
               </p>
               <time className="mt-1 block text-right text-[7px] opacity-70">
+
                 {message.sentAt
                   ? new Date(message.sentAt).toLocaleTimeString([], {
                       hour: "2-digit",

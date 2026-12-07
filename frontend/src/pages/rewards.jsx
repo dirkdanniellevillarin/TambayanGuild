@@ -5,7 +5,6 @@ import PageHeading from "../components/PageHeading.jsx";
 import PrimaryButton from "../components/PrimaryButton.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
-
 export default function RewardsPage({ user, onUserUpdate }) {
   const [items, setItems] = useState([]);
   const [owned, setOwned] = useState([]);
@@ -52,7 +51,9 @@ export default function RewardsPage({ user, onUserUpdate }) {
         subtitle={`You have ${profile.coins || 0} coins to spend on profile rewards.`}
       />
       <ErrorBanner error={error} />
+
       {notice && <p className="mb-4 text-[10px] text-emerald-700">{notice}</p>}
+
       {loading ? (
         <Loading label="Loading rewards…" />
       ) : (
@@ -61,6 +62,7 @@ export default function RewardsPage({ user, onUserUpdate }) {
             const alreadyOwned = ownedRewardCodes.has(item.code);
             return (
               <Panel key={item.code}>
+
                 <div className="mb-3 grid size-11 place-items-center rounded-xl bg-[#f0eef7] text-xs font-bold text-[#5943e3]">
                   {item.category === "AVATAR" ? "AV" : "RW"}
                 </div>
@@ -72,16 +74,19 @@ export default function RewardsPage({ user, onUserUpdate }) {
                   <b className="text-[10px] text-[#5b4bdb]">
                     {item.price} coins
                   </b>
+
                   <PrimaryButton
                     disabled={alreadyOwned || (profile.coins || 0) < item.price}
                     onClick={() => buyReward(item.code)}
                   >
+
                     {alreadyOwned ? "Owned" : "Buy reward"}
                   </PrimaryButton>
                 </div>
               </Panel>
             );
           })}
+
           {!items.length && (
             <Panel className="text-[10px] text-[#77749a]">
               The rewards store is empty right now.

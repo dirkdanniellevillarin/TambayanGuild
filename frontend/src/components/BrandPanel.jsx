@@ -1,6 +1,5 @@
 import emoji from "../assets/emoji.js";
 import logo from "../assets/Logo.png";
-
 export default function BrandPanel() {
   return (
     <aside className="flex items-center bg-[#5b48df] px-[22px] py-7 text-white md:px-[clamp(32px,5vw,80px)] md:py-14">

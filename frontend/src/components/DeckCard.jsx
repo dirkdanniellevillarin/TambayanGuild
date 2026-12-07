@@ -1,6 +1,5 @@
 import Panel from "./Panel.jsx";
 import emoji from "../assets/emoji.js";
-
 export default function DeckCard({ deck, count, onEdit, onQuiz }) {
   return (
     <Panel className="p-4">
@@ -10,20 +9,24 @@ export default function DeckCard({ deck, count, onEdit, onQuiz }) {
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="m-0 truncate text-[11px] font-bold">{deck.title}</h3>
+
           <p className="mb-0 mt-1 text-[9px] text-[#77749a]">
             {count} cards · {deck.subject || "Shared deck"}
           </p>
         </div>
+
         {deck.subject && (
           <span className="rounded-full bg-[#eeeaff] px-2 py-1 text-[8px] text-[#5b4bdb]">
             {deck.subject}
           </span>
         )}
       </div>
+
       <p className="mb-2 mt-0 line-clamp-1 text-[9px] text-[#77749a]">
         {deck.description || "Study together with this shared deck."}
       </p>
       <div className="mb-3 h-1.5 rounded-full bg-[#ebe8ff]">
+
         <div
           className="h-1.5 rounded-full bg-[#25b77b]"
           style={{ width: count ? "100%" : "0%" }}
@@ -36,6 +39,7 @@ export default function DeckCard({ deck, count, onEdit, onQuiz }) {
         >
           Edit cards
         </button>
+
         <button
           onClick={onQuiz}
           disabled={!count}

@@ -7,7 +7,6 @@ import TextInput from "../components/TextInput.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
 import Avatar from "../components/Avatar.jsx";
-
 export default function GuildsPage({ user }) {
   const [guilds, setGuilds] = useState([]);
   const [selectedGuildId, setSelected] = useState(null);
@@ -17,7 +16,6 @@ export default function GuildsPage({ user }) {
   const [notice, setNotice] = useState("");
   const [inviteCode, setInviteCode] = useState("");
   const [form, setForm] = useState({ name: "", description: "" });
-
   async function loadGuilds(chooseFirst = false) {
     setLoading(true);
     setError("");
@@ -51,7 +49,6 @@ export default function GuildsPage({ user }) {
       isMounted = false;
     };
   }, [selectedGuildId]);
-
   async function createGuild(event) {
     event.preventDefault();
     setError("");
@@ -74,10 +71,16 @@ export default function GuildsPage({ user }) {
     setError("");
     setNotice("");
     try {
-      await apiPost("/api/guilds/join", { inviteCode });
+      const joinedGuild = await apiPost("/api/guilds/join", { inviteCode });
       setInviteCode("");
       setNotice("You joined the guild.");
-      await loadGuilds(true);
+      await loadGuilds();
+      setSelected(joinedGuild.guildId);
+      window.dispatchEvent(
+        new CustomEvent("app:guild-joined", {
+          detail: { guildId: joinedGuild.guildId },
+        }),
+      );
     } catch (error) {
       setError(error.message);
     }
@@ -91,7 +94,9 @@ export default function GuildsPage({ user }) {
         subtitle="Study groups you lead or belong to"
       />
       <ErrorBanner error={error} />
+
       {notice && <p className="mb-4 text-[11px] text-emerald-700">{notice}</p>}
+
       {loading ? (
         <Loading label="Loading your guilds…" />
       ) : (
@@ -100,11 +105,13 @@ export default function GuildsPage({ user }) {
             {guilds.map((guild) => (
               <Panel key={guild.id} className="p-4">
                 <div className="flex items-center gap-3">
+
                   <span className="grid size-11 place-items-center rounded-[13px] bg-[#eeeaff] text-sm font-bold text-[#5b4bdb]">
                     {guild.name?.slice(0, 1).toUpperCase() || "G"}
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="m-0 text-[12px] font-bold">{guild.name}</h3>
+
                     <p className="mb-0 mt-1 line-clamp-2 text-[9px] text-[#77749a]">
                       {guild.description || "A guild for studying together."}
                     </p>
@@ -112,18 +119,23 @@ export default function GuildsPage({ user }) {
                 </div>
                 <div className="mt-4 flex items-center justify-between rounded-lg bg-[#f6f5ff] px-3 py-2 text-[9px]">
                   <span className="text-[#77749a]">Invite code</span>
-                  <b>{guild.inviteCode}</b>
+                  <b className="text-[#272440]">
+                    {guild.inviteCode || "Not available"}
+                  </b>
                 </div>
+
                 <button
                   onClick={() => setSelected(guild.id)}
                   className={`mt-3 text-[10px] font-semibold ${selectedGuildId === guild.id ? "text-[#2aa977]" : "text-[#5b4bdb]"}`}
                 >
+
                   {selectedGuildId === guild.id
                     ? "Viewing members ✓"
                     : "View members →"}
                 </button>
               </Panel>
             ))}
+
             {!guilds.length && (
               <Panel className="flex min-h-32 items-center justify-center text-center text-[11px] text-[#77749a] xl:col-span-2">
                 You haven’t joined a guild yet. Create one or use an invite
@@ -174,11 +186,13 @@ export default function GuildsPage({ user }) {
               </form>
             </Panel>
           </div>
+
           {selectedGuildId && (
             <Panel>
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="m-0 text-[12px] font-bold">
-                  Members · {guilds.find((g) => g.id === selectedGuildId)?.name}
+
+                  Members · {guilds.find((g) => g.id === selectedGuildId)?.name || "Guild"}
                 </h3>
                 <span className="text-[9px] text-[#77749a]">
                   {members.length} members
@@ -189,15 +203,18 @@ export default function GuildsPage({ user }) {
                   key={member.id}
                   className="flex min-h-11 items-center gap-3 border-b border-[#f4f2fa] last:border-0"
                 >
+
                   <Avatar name={member.username || "Member"} />
                   <b className="flex-1 text-[10px] font-medium">
-                    {member.username}
+                    {member.username || "Member"}
+
                     {member.userId === user.id ? " (You)" : ""}
                   </b>
                   <span className="rounded-full bg-[#eeeaff] px-2.5 py-1 text-[9px] text-[#5b4bdb]">
                     {member.role}
                   </span>
                   <span className="w-20 text-right text-[9px] text-[#77749a]">
+
                     {member.currentStreak || 0} day streak
                   </span>
                 </div>

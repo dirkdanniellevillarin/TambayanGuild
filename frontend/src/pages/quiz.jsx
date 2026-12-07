@@ -7,7 +7,6 @@ import TextInput from "../components/TextInput.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
 import emoji from "../assets/emoji.js";
-
 export default function QuizPage({ user, onUserUpdate }) {
   const [quizzes, setQuizzes] = useState([]);
   const [guilds, setGuilds] = useState([]);
@@ -24,7 +23,6 @@ export default function QuizPage({ user, onUserUpdate }) {
   const [viewingResults, setViewingResults] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
   async function loadQuizzes() {
     setLoading(true);
     setError("");
@@ -58,7 +56,6 @@ export default function QuizPage({ user, onUserUpdate }) {
         deckId: current.deckId || String(availableGuildDecks[0].id),
       }));
   }, [availableGuildDecks]);
-
   async function createQuiz(event) {
     event.preventDefault();
     setError("");
@@ -115,13 +112,12 @@ export default function QuizPage({ user, onUserUpdate }) {
       } catch {}
       const quizScores = await api(`/api/group-quizzes/${active.id}/results`);
       setViewingResults(false);
-      setResult({ ...quizResult, rows: quizScores.results || [] });
+        setResult({ ...quizResult, rows: quizScores.results || [] });
       await loadQuizzes();
     } catch (error) {
       setError(error.message);
     }
   }
-
   if (active)
     return (
       <QuizSession
@@ -152,6 +148,7 @@ export default function QuizPage({ user, onUserUpdate }) {
       <ErrorBanner error={error} />
       <Panel className="mb-5">
         <h3 className="mb-3 mt-0 text-[12px] font-bold">Create a quiz</h3>
+
         {guilds.length && availableGuildDecks.length ? (
           <form
             onSubmit={createQuiz}
@@ -218,6 +215,7 @@ export default function QuizPage({ user, onUserUpdate }) {
           </p>
         )}
       </Panel>
+
       {loading ? (
         <Loading label="Loading quizzes…" />
       ) : (
@@ -228,6 +226,7 @@ export default function QuizPage({ user, onUserUpdate }) {
                 <span className="grid size-10 place-items-center rounded-xl bg-[#fff2d2]">
                   {emoji.quiz}
                 </span>
+
                 <span
                   className={`rounded-full px-2 py-1 text-[8px] font-bold
                     ${quiz.status === "ACTIVE"
@@ -239,10 +238,13 @@ export default function QuizPage({ user, onUserUpdate }) {
               </div>
               <h3 className="mb-1 mt-0 text-[12px] font-bold">{quiz.title}</h3>
               <p className="mb-3 mt-0 text-[9px] text-[#77749a]">
+
                 {quiz.questions?.length || 0} questions ·{" "}
+
                 {Math.round((quiz.timeLimitSeconds || 60) / 60)} min
               </p>
               <div className="flex gap-2">
+
                 {quiz.status === "WAITING" && quiz.hostId === user.id ? (
                   <PrimaryButton onClick={() => startQuiz(quiz)}>
                     Start quiz
@@ -256,11 +258,13 @@ export default function QuizPage({ user, onUserUpdate }) {
                   </button>
                 ) : (
                   <span className="rounded-[10px] bg-[#f7f6fb] px-4 py-2.5 text-[10px] text-[#77749a]">
-                    {quiz.status === "COMPLETED"
+
+              {quiz.status === "COMPLETED"
                       ? "Completed"
                       : "Waiting for host"}
                   </span>
                 )}
+
                 {quiz.status !== "WAITING" && (
                   <button
                     onClick={async () => {
@@ -288,6 +292,7 @@ export default function QuizPage({ user, onUserUpdate }) {
               </div>
             </Panel>
           ))}
+
           {!quizzes.length && (
             <Panel className="text-[10px] text-[#77749a]">
               No quizzes yet. Create one from a deck with flashcards.
@@ -298,7 +303,6 @@ export default function QuizPage({ user, onUserUpdate }) {
     </>
   );
 }
-
 function QuizSession({
   quiz,
   result,
@@ -323,6 +327,7 @@ function QuizSession({
             ×
           </button>
           <b className="text-[12px]">{quiz.title}</b>
+
           <span
             className={`rounded-full px-2 py-1 text-[8px] font-bold
               ${quiz.status === "ACTIVE"
@@ -333,28 +338,34 @@ function QuizSession({
           </span>
         </div>
         <span className="text-[10px] text-[#77749a]">
+
           {quiz.timeLimitSeconds || 0}s
         </span>
       </div>
       <ErrorBanner error={error} />
+
       {quiz.status === "WAITING" && (
         <Panel className="mb-4">
           <h2 className="mt-0 text-[18px] font-bold">Waiting for host</h2>
           <p className="text-[11px] text-[#77749a]">
             The host must start the quiz before participants can submit answers.
           </p>
+
           {userIsHost && (
             <PrimaryButton onClick={onStart}>Start quiz</PrimaryButton>
           )}
         </Panel>
       )}
+
       {result ? (
         <Panel>
           <h2 className="mt-0 text-[18px] font-bold">
+
             {viewingResults
               ? "Quiz results"
               : `You scored ${result.score ?? "—"} / ${result.totalQuestions ?? "—"}`}
           </h2>
+
           {result.xpEarned != null && (
             <p className="text-[11px] text-[#5b4bdb]">
               +{result.xpEarned} XP earned
@@ -368,6 +379,7 @@ function QuizSession({
           ))}
         </Panel>
       ) : (
+
         quiz.status === "ACTIVE" && (
           <form onSubmit={onSubmit} className="space-y-3">
             <p className="text-[10px] text-[#77749a]">
@@ -375,6 +387,7 @@ function QuizSession({
               submit.
             </p>
             {quiz.questions?.map((question, index) => (
+
               <Panel key={question.id}>
                 <p className="mb-2 mt-0 text-[9px] text-[#77749a]">
                   Question {index + 1}

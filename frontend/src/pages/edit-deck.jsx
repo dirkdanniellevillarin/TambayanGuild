@@ -6,14 +6,12 @@ import PageHeading from "../components/PageHeading.jsx";
 import PrimaryButton from "../components/PrimaryButton.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
-
 export default function EditDeckPage({ deck, onBack }) {
   const [cards, setCards] = useState([]);
   const [form, setForm] = useState({ question: "", answer: "" });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-
   async function loadCards() {
     if (!deck?.id) return;
     setLoading(true);
@@ -31,7 +29,6 @@ export default function EditDeckPage({ deck, onBack }) {
   useEffect(() => {
     loadCards();
   }, [deck?.id]);
-
   async function addCard(event) {
     event.preventDefault();
     setError("");
@@ -85,6 +82,7 @@ export default function EditDeckPage({ deck, onBack }) {
         subtitle={`${cards.length} flashcards in this shared deck`}
       />
       <ErrorBanner error={error} />
+
       {notice && <p className="mb-3 text-[10px] text-emerald-700">{notice}</p>}
       <Panel className="mb-4">
         <h3 className="mb-3 mt-0 text-[12px] font-bold">Add a flashcard</h3>
@@ -114,6 +112,7 @@ export default function EditDeckPage({ deck, onBack }) {
           </PrimaryButton>
         </form>
       </Panel>
+
       {loading ? (
         <Loading label="Loading flashcards…" />
       ) : (
@@ -127,6 +126,7 @@ export default function EditDeckPage({ deck, onBack }) {
               onDelete={deleteCard}
             />
           ))}
+
           {!cards.length && (
             <Panel className="text-[10px] text-[#77749a]">
               This deck has no flashcards yet.

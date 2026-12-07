@@ -7,7 +7,6 @@ import PrimaryButton from "../components/PrimaryButton.jsx";
 import TextInput from "../components/TextInput.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
-
 export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
   const [decks, setDecks] = useState([]);
   const [guilds, setGuilds] = useState([]);
@@ -18,7 +17,6 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-
   async function loadDecks() {
     setLoading(true);
     setError("");
@@ -55,7 +53,6 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
   const guildDecks = guildId
     ? decks.filter((deck) => String(deck.guildId) === guildId)
     : decks;
-
   async function saveDeck(event) {
     event.preventDefault();
     setError("");
@@ -90,12 +87,15 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
         }
       />
       <ErrorBanner error={error} />
+
       {notice && <p className="mb-3 text-[10px] text-emerald-700">{notice}</p>}
+
       {showCreate && (
         <Panel className="mb-4">
           <h3 className="mb-3 mt-0 text-[12px] font-bold">
             Create a shared deck
           </h3>
+
           {guilds.length ? (
             <form onSubmit={saveDeck} className="grid gap-2 md:grid-cols-2">
               <TextInput
@@ -145,9 +145,11 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
           )}
         </Panel>
       )}
+
       {guilds.length > 0 && (
         <div className="mb-4 flex flex-wrap gap-2">
           {guilds.map((guild) => (
+
             <button
               key={guild.id}
               onClick={() => setGuildId(String(guild.id))}
@@ -161,11 +163,13 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
           ))}
         </div>
       )}
+
       {loading ? (
         <Loading label="Loading decks and flashcards…" />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {guildDecks.map((deck) => (
+
             <DeckCard
               key={deck.id}
               deck={deck}
@@ -174,6 +178,7 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
               onQuiz={() => onStartQuiz(deck)}
             />
           ))}
+
           {!guildDecks.length && (
             <Panel className="text-[11px] text-[#77749a]">
               No decks in this guild yet.

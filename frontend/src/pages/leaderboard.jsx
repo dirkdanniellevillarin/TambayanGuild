@@ -113,17 +113,19 @@ export default function LeaderboardPage({ user }) {
                       <span className="mb-1 text-[18px] font-bold text-[#5b4bdb]">
                         {place}
                       </span>
-                      <b className="text-[10px]">
+                      <b className="text-[10px] text-[#211e3d]">
                         {row.username}
                         {row.userId === user.id ? " (You)" : ""}
                       </b>
-                      <span className="mb-2 mt-1 text-[9px] text-[#77749a]">
+                      <span className="mb-2 mt-1 text-[9px] text-[#55516d]">
                         {row.xp} XP
                       </span>
                       <div
                         className={`flex w-full items-center justify-center rounded-t-[12px] ${heights[place]}`}
                       >
-                        <span className="text-[10px] font-bold">{place}</span>
+                        <span className="text-[10px] font-bold text-[#39324f]">
+                          {place}
+                        </span>
                       </div>
                     </div>
                   );

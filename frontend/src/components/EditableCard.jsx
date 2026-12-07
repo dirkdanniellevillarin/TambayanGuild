@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Panel from "./Panel.jsx";
 import TextInput from "./TextInput.jsx";
-
 export default function EditableCard({ card, index, onSave, onDelete }) {
   const [question, setQuestion] = useState(card.question || "");
   const [answer, setAnswer] = useState(card.answer || "");

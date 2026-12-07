@@ -36,6 +36,10 @@ export default function LoginPage({ onSwitchToSignUp, onLogin }) {
       }
 
       if (!response.ok) {
+        if (response.status === 401) {
+          setError("Incorrect email or password. Please try again.");
+          return;
+        }
         setError(
           data.detail ||
             data.message ||
