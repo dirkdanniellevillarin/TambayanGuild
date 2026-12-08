@@ -58,15 +58,25 @@ export default function GuildsPage({ user }) {
       return;
     }
     let isMounted = true;
-    api(`/api/guild-members/getMembersByGuild/${selectedGuildId}`)
-      .then((guildRows) => {
+    let refreshTimer;
+
+    async function refreshMembers() {
+      try {
+        const guildRows = await api(
+          `/api/guild-members/getMembersByGuild/${selectedGuildId}`,
+        );
         if (isMounted) setMembers(guildRows || []);
-      })
-      .catch((error) => {
+      } catch (error) {
         if (isMounted) setError(error.message);
-      });
+      } finally {
+        if (isMounted) refreshTimer = setTimeout(refreshMembers, 5000);
+      }
+    }
+
+    refreshMembers();
     return () => {
       isMounted = false;
+      clearTimeout(refreshTimer);
     };
   }, [selectedGuildId]);
   async function createGuild(event) {
@@ -234,15 +244,23 @@ export default function GuildsPage({ user }) {
   useEffect(() => {
     if (!selectedGuildId || !canManageRoles) return;
     let isMounted = true;
-    api(`/api/guilds/${selectedGuildId}/applications`)
-      .then((rows) => {
+    let refreshTimer;
+
+    async function refreshApplications() {
+      try {
+        const rows = await api(`/api/guilds/${selectedGuildId}/applications`);
         if (isMounted) setPendingApplications(rows || []);
-      })
-      .catch((error) => {
+      } catch (error) {
         if (isMounted) setError(error.message);
-      });
+      } finally {
+        if (isMounted) refreshTimer = setTimeout(refreshApplications, 5000);
+      }
+    }
+
+    refreshApplications();
     return () => {
       isMounted = false;
+      clearTimeout(refreshTimer);
     };
   }, [selectedGuildId, canManageRoles]);
 

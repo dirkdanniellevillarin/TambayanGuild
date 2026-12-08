@@ -1,5 +1,7 @@
 import { useState } from "react";
 import BrandPanel from "../components/BrandPanel.jsx";
+import openPasswordIcon from "../assets/openpass.png";
+import closePasswordIcon from "../assets/closepass.png";
 
 export default function SignUpPage({ onSwitchToLogin }) {
   const [form, setForm] = useState({
@@ -10,6 +12,7 @@ export default function SignUpPage({ onSwitchToLogin }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -118,18 +121,33 @@ export default function SignUpPage({ onSwitchToLogin }) {
               >
                 Password
               </label>
-              <input
-                className="h-12 w-full rounded-xl border border-line bg-panel px-4 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15 dark:border-night-line dark:bg-night-panel dark:text-night-text"
-                id="signup-password"
-                name="password"
-                type="password"
-                required
-                minLength={8}
-                autoComplete="new-password"
-                placeholder="At least 8 characters"
-                value={form.password}
-                onChange={handleChange}
-              />
+              <div className="relative">
+                <input
+                  className="h-12 w-full rounded-xl border border-line bg-panel px-4 pr-12 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15 dark:border-night-line dark:bg-night-panel dark:text-night-text"
+                  id="signup-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  placeholder="At least 8 characters"
+                  value={form.password}
+                  onChange={handleChange}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md border-0 bg-transparent p-1 hover:bg-panel-soft focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  <img
+                    src={showPassword ? closePasswordIcon : openPasswordIcon}
+                    alt=""
+                    className="size-5 object-contain"
+                  />
+                </button>
+              </div>
             </div>
             {error && (
               <p
