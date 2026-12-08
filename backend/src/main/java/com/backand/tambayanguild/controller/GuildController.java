@@ -24,6 +24,39 @@ public class GuildController {
         Long userId=current.requireUserId();return service.findAll().stream().filter(g->service.isMember(g.getId(),userId)).map(g -> (Object)service.guildView(g)).toList(); 
     }
 
+    @GetMapping("/discover")
+    public List<java.util.Map<String,Object>> discover() {
+        return service.discoverGuilds(current.requireUserId());
+    }
+
+    @PostMapping("/{id}/applications")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Object apply(@PathVariable Long id) {
+        return service.applyToGuild(id, current.requireUserId());
+    }
+
+    @GetMapping("/{id}/applications")
+    public List<java.util.Map<String,Object>> pendingApplications(@PathVariable Long id) {
+        return service.pendingApplications(id, current.requireUserId());
+    }
+
+    @PutMapping("/{guildId}/applications/{applicationId}")
+    public Object reviewApplication(
+            @PathVariable Long guildId,
+            @PathVariable Long applicationId,
+            @RequestBody ApplicationReviewRequest request) {
+        return service.reviewApplication(guildId, applicationId, current.requireUserId(), request.decision());
+    }
+
+    public record ApplicationReviewRequest(String decision) {}
+
+    @PutMapping("/{id}/visibility")
+    public Object updateVisibility(@PathVariable Long id, @RequestBody GuildVisibilityRequest request) {
+        return service.guildView(service.updateVisibility(id, request.isPublic(), current.requireUserId()));
+    }
+
+    public record GuildVisibilityRequest(Boolean isPublic) {}
+
     @GetMapping("/{id}") 
     public Object getOne(@PathVariable Long id) { 
         current.requireUser(null);service.requireMembership(id,current.requireUserId());
@@ -40,7 +73,7 @@ public class GuildController {
     @PostMapping("/join")
     public Object join(@RequestParam(required=false) String inviteCode,@RequestBody(required=false) JoinRequest request,@RequestParam(required=false) Long userId) {
         if(inviteCode==null&&request!=null)inviteCode=request.inviteCode();if(inviteCode==null||inviteCode.isBlank())throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,"Invite code is required");
-        current.requireUser(userId);var member=service.joinByInviteCode(inviteCode,current.requireUserId());return java.util.Map.of("id",member.getId(),"guildId",member.getGuild().getId(),"userId",member.getUser().getId(),"role",member.getRole(),"joinedAt",member.getJoinedAt());
+        current.requireUser(userId);return service.applyByInviteCode(inviteCode,current.requireUserId());
     }
     public record JoinRequest(String inviteCode){}
 

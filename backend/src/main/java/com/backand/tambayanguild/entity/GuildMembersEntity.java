@@ -24,7 +24,7 @@ public class GuildMembersEntity {
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "ownedGuilds", "password"})
     private UserEntity user;
 
-    // e.g. LEADER, OFFICER, MEMBER
+    // Guild members are either the LEADER or an OFFICER.
     @Column(nullable = false)
     private String role;
 

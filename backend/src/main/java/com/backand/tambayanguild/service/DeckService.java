@@ -46,7 +46,8 @@ public class DeckService {
 
     public void requireMember(Long deckId,Long userId){DeckEntity deck=drepo.findById(deckId).orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Deck not found"));progress.requireMember(deck.getGuild().getId(),userId);}
     public java.util.List<DeckEntity> getDecksForMember(Long guildId,Long userId){progress.requireMember(guildId,userId);return drepo.findByGuild_Id(guildId);}
-    public void requireDeckEditor(Long deckId,Long userId){current.requireUser(userId);userId=current.requireUserId();DeckEntity deck=drepo.findById(deckId).orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Deck not found"));var member=progress.requireMember(deck.getGuild().getId(),userId);if(!"LEADER".equalsIgnoreCase(member.getRole())&& !deck.getCreatedBy().getId().equals(userId))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,"Only the deck creator or guild leader can edit this deck");}
+    public void requireDeckEditor(Long deckId,Long userId){current.requireUser(userId);userId=current.requireUserId();DeckEntity deck=drepo.findById(deckId).orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Deck not found"));progress.requireMember(deck.getGuild().getId(),userId);}
+    public void requireDeckManager(Long deckId,Long userId){current.requireUser(userId);userId=current.requireUserId();DeckEntity deck=drepo.findById(deckId).orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Deck not found"));var member=progress.requireMember(deck.getGuild().getId(),userId);if(!"LEADER".equalsIgnoreCase(member.getRole())&&!deck.getCreatedBy().getId().equals(userId))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,"Only the deck creator or guild leader can delete this deck");}
 
     public java.util.Map<String,Object> deckView(DeckEntity deck){var m=new java.util.LinkedHashMap<String,Object>();m.put("id",deck.getId());m.put("guildId",deck.getGuild().getId());m.put("createdById",deck.getCreatedBy().getId());m.put("title",deck.getTitle());m.put("description",deck.getDescription());m.put("subject",deck.getSubject());m.put("createdAt",deck.getCreatedAt());return m;}
 
@@ -69,7 +70,7 @@ public class DeckService {
 
     // Delete
     public String deleteDeck(Long id) {
-        Long actorId=current.requireUserId();requireDeckEditor(id,actorId);
+        Long actorId=current.requireUserId();requireDeckManager(id,actorId);
         String msg = "";
         if (drepo.findById(id).isPresent()) {
             var deck=drepo.findById(id).orElseThrow();

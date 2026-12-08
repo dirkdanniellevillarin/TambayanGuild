@@ -64,12 +64,12 @@ export default function LeaderboardPage({ user }) {
       />
       <ErrorBanner error={error} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex rounded-[10px] bg-[#eae7fb] p-1">
+        <div className="flex rounded-[10px] bg-accent-soft p-1">
           {["Guild", "Global"].map((item) => (
             <button
               key={item}
               onClick={() => setScope(item)}
-              className={`rounded-[8px] px-4 py-1.5 text-[9px] ${scope === item ? "bg-white font-semibold text-[#5b4bdb] shadow-sm" : "text-[#77749a]"}`}
+              className={`rounded-[8px] px-4 py-1.5 text-xs ${scope === item ? "bg-white font-semibold text-accent shadow-sm" : "text-muted"}`}
             >
               {item}
             </button>
@@ -79,7 +79,7 @@ export default function LeaderboardPage({ user }) {
           <select
             value={guildId}
             onChange={(e) => setGuildId(e.target.value)}
-            className="h-9 rounded-[9px] border border-[#dedaf8] bg-white px-3 text-[10px]"
+            className="h-9 rounded-[9px] border border-line bg-white px-3 text-xs"
           >
             {guilds.map((guild) => (
               <option key={guild.id} value={guild.id}>
@@ -101,29 +101,29 @@ export default function LeaderboardPage({ user }) {
                   const row = topThree[index];
                   const place = index + 1;
                   const heights = {
-                    1: "h-[92px] bg-[#ffe39c]",
-                    2: "h-16 bg-[#e6e4ee]",
-                    3: "h-12 bg-[#f7d0b0]",
+                    1: "h-[92px] bg-warning-soft",
+                    2: "h-16 bg-panel-soft",
+                    3: "h-12 bg-warning-soft",
                   };
                   return (
                     <div
                       key={row.userId || row.username}
                       className="flex flex-col items-center justify-end"
                     >
-                      <span className="mb-1 text-[18px]">
-                        {place === 1 ? "🥇" : place === 2 ? "🥈" : "🥉"}
+                      <span className="mb-1 text-xl font-semibold text-accent">
+                        {place}
                       </span>
-                      <b className="text-[10px]">
+                      <b className="text-xs">
                         {row.username}
                         {row.userId === user.id ? " (You)" : ""}
                       </b>
-                      <span className="mb-2 mt-1 text-[9px] text-[#77749a]">
+                      <span className="mb-2 mt-1 text-xs text-muted">
                         {row.xp} XP
                       </span>
                       <div
                         className={`flex w-full items-center justify-center rounded-t-[12px] ${heights[place]}`}
                       >
-                        <span className="text-[10px] font-bold">{place}</span>
+                        <span className="text-xs font-bold">{place}</span>
                       </div>
                     </div>
                   );
@@ -134,23 +134,23 @@ export default function LeaderboardPage({ user }) {
             {sorted.map((row, index) => (
               <div
                 key={row.userId || row.username}
-                className="flex min-h-12 items-center gap-3 border-b border-[#f4f2fa] last:border-0"
+                className="flex min-h-12 items-center gap-3 border-b border-line last:border-0"
               >
-                <span className="w-4 text-[9px] text-[#9995b5]">
+                <span className="w-4 text-xs text-muted">
                   {index + 1}
                 </span>
                 <Avatar name={row.username} />
-                <b className="flex-1 text-[10px] font-medium">
+                <b className="flex-1 text-xs font-medium">
                   {row.username}
                   {row.userId === user.id ? " (You)" : ""}
                 </b>
-                <span className="text-[10px] font-semibold text-[#5b4bdb]">
+                <span className="text-xs font-semibold text-accent">
                   {row.xp} XP
                 </span>
               </div>
             ))}
             {!sorted.length && (
-              <p className="py-5 text-center text-[10px] text-[#77749a]">
+              <p className="py-5 text-center text-xs text-muted">
                 No leaderboard entries yet.
               </p>
             )}
@@ -161,4 +161,3 @@ export default function LeaderboardPage({ user }) {
   );
 }
 
- 

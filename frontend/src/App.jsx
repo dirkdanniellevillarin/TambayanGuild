@@ -11,7 +11,7 @@ import LeaderboardPage from "./pages/leaderboard.jsx";
 import ProfilePage from "./pages/profile.jsx";
 import RewardsPage from "./pages/rewards.jsx";
 import ChatSide from "./pages/chat-side.jsx";
-import { api } from "./services/api.js";
+import { api, clearOfflineData, getOfflineUser, setOfflineUser } from "./services/api.js";
 import Sidebar from "./components/Sidebar.jsx";
 import PrimaryButton from "./components/PrimaryButton.jsx";
 
@@ -52,6 +52,7 @@ export default function App() {
 
   useEffect(() => {
     function checkLoginSession() {
+      clearOfflineData();
       if (!user) return;
       setUser(null);
       setPage("login");
@@ -67,9 +68,18 @@ export default function App() {
     const sessionRequest = new AbortController();
     api("/api/session", { signal: sessionRequest.signal })
       .then((sessionUser) => {
-        if (isMounted) setUser(sessionUser ? normalizeUser(sessionUser) : null);
+        if (isMounted) {
+          setOfflineUser(sessionUser);
+          setUser(sessionUser ? normalizeUser(sessionUser) : null);
+        }
       })
-      .catch(() => {})
+      .catch(() => {
+        const savedUser = getOfflineUser();
+        if (isMounted && savedUser) {
+          setOfflineUser(savedUser);
+          setUser(normalizeUser(savedUser));
+        }
+      })
       .finally(() => {
         if (isMounted) setCheckingSession(false);
       });
@@ -79,14 +89,22 @@ export default function App() {
     };
   }, []);
 
-  function finishLogin(loginUser) {
-    setUser(normalizeUser(loginUser));
+  async function finishLogin(loginUser) {
+    let currentUser;
+    try {
+      currentUser = (await api("/api/session")) || loginUser;
+    } catch {
+      currentUser = loginUser;
+    }
+    setUser(normalizeUser(currentUser));
+    setOfflineUser(currentUser);
     setActivePage("dashboard");
     setEditingDeck(null);
     setPage("login");
   }
 
   function logout() {
+    clearOfflineData();
     setUser(null);
     setPage("login");
     setEditingDeck(null);
@@ -98,7 +116,11 @@ export default function App() {
     setActivePage(nextPage);
   }
   function updateUserInfo(updated) {
-    setUser((current) => ({ ...current, ...updated }));
+    setUser((current) => {
+      const nextUser = { ...current, ...updated };
+      setOfflineUser(nextUser);
+      return nextUser;
+    });
   }
 
   let appPage;
@@ -124,7 +146,7 @@ export default function App() {
         appPage = <QuizPage user={user} onUserUpdate={updateUserInfo} />;
         break;
       case "quests":
-        appPage = <QuestsPage />;
+        appPage = <QuestsPage user={user} />;
         break;
       case "leaderboard":
         appPage = <LeaderboardPage user={user} />;
@@ -136,12 +158,19 @@ export default function App() {
         appPage = <ProfilePage user={user} onUserUpdate={updateUserInfo} />;
         break;
       default:
-        appPage = <DashboardPage user={user} onNavigate={changePage} />;
+        appPage = (
+          <DashboardPage
+            user={user}
+            onNavigate={changePage}
+            darkMode={darkMode}
+            onToggleDarkMode={() => setDarkMode((current) => !current)}
+          />
+        );
     }
 
   if (checkingSession)
     return (
-      <div className="grid min-h-screen place-items-center bg-[#f6f5fc] text-sm text-[#77749a]">
+      <div className="grid min-h-screen place-items-center bg-page text-sm text-muted">
         Loading your account…
       </div>
     );
@@ -150,11 +179,11 @@ export default function App() {
       <div
         className={
           darkMode
-            ? "dark min-h-screen bg-[#171525] text-[#f4f1ff]"
-            : "min-h-screen bg-[#f6f5fc] text-[#211e3d]"
+            ? "dark min-h-screen bg-night text-night-text"
+            : "min-h-screen bg-page text-ink"
         }
       >
-        <div className="mx-auto grid min-h-screen max-w-[1600px] gap-4 p-3 sm:p-5 lg:grid-cols-[190px_minmax(0,1fr)_300px]">
+      <div className="mx-auto grid min-h-screen max-w-[1680px] gap-5 p-4 sm:p-6 xl:grid-cols-[220px_minmax(0,1fr)_320px]">
           <Sidebar
             user={user}
             navigation={navigation}
@@ -162,10 +191,8 @@ export default function App() {
             editingDeck={editingDeck}
             onNavigate={changePage}
             onLogout={logout}
-            darkMode={darkMode}
-            onToggleDarkMode={() => setDarkMode(!darkMode)}
           />
-          <main className="mx-auto min-w-0 w-full max-w-[1120px] rounded-[18px] bg-[#f7f7fa] p-4 sm:p-6 dark:bg-[#171525]">
+          <main className="mx-auto min-w-0 w-full max-w-[1120px] px-1 py-4 sm:px-3 sm:py-6">
             <div className="motion-safe:animate-fade-up">{appPage}</div>
           </main>
           <ChatSide user={user} />
@@ -173,7 +200,7 @@ export default function App() {
         <div className="fixed bottom-3 right-3 z-10 lg:hidden">
           <PrimaryButton
             onClick={logout}
-            className="rounded-full bg-white px-3 py-2 text-[9px] text-rose-500 shadow hover:bg-rose-50"
+            className="rounded-full bg-white px-3 py-2 text-xs text-rose-500 shadow hover:bg-rose-50"
           >
             Log out
           </PrimaryButton>

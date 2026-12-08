@@ -17,5 +17,6 @@ public class UserQuestEntity {
     public Long getId(){return id;} public UserEntity getUser(){return user;} public QuestEntity getQuest(){return quest;}
     public int getProgressCount(){return progressCount;} public void setProgressCount(int count){this.progressCount=count;}
     public boolean isCompleted(){return completed;} public void complete(){this.completed=true;this.completedAt=LocalDateTime.now();}
+    public void reset(){this.progressCount=0;this.completed=false;this.completedAt=null;}
     public LocalDateTime getCompletedAt(){return completedAt;}
 }

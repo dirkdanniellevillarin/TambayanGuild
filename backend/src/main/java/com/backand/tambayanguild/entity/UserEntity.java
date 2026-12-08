@@ -54,6 +54,12 @@ public class UserEntity {
     @Column(columnDefinition = "LONGTEXT")
     private String avatarUrl;
 
+    @Column(name = "equipped_avatar_code")
+    private String equippedAvatarCode;
+
+    @Column(name = "equipped_theme_code")
+    private String equippedThemeCode;
+
     //GuildEntity owner
     @JsonManagedReference   // to serialize the child list normally
     @OneToMany(mappedBy = "owner")
@@ -122,4 +128,8 @@ public class UserEntity {
     public void setBestStreak(int bestStreak) { this.bestStreak = bestStreak; }
     public String getAvatarUrl() { return avatarUrl; }
     public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
+    public String getEquippedAvatarCode() { return equippedAvatarCode; }
+    public void setEquippedAvatarCode(String equippedAvatarCode) { this.equippedAvatarCode = equippedAvatarCode; }
+    public String getEquippedThemeCode() { return equippedThemeCode; }
+    public void setEquippedThemeCode(String equippedThemeCode) { this.equippedThemeCode = equippedThemeCode; }
 }

@@ -22,4 +22,5 @@ public class QuestEntity {
     public Long getId(){return id;} public String getCode(){return code;} public String getName(){return name;}
     public String getDescription(){return description;} public int getTargetCount(){return targetCount;}
     public int getRewardXp(){return rewardXp;} public int getRewardCoins(){return rewardCoins;} public LocalDate getQuestDate(){return questDate;}
+    public void setName(String name){this.name=name;} public void setDescription(String description){this.description=description;} public void setTargetCount(int targetCount){this.targetCount=targetCount;}
 }

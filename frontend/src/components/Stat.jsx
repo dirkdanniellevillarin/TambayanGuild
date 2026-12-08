@@ -1,8 +1,8 @@
 export default function Stat({ label, value }) {
   return (
-    <div className="rounded-xl bg-[#f8f7fd] p-2 text-[#211e3d] dark:bg-[#302d43] dark:text-[#f4f3fa]">
-      <b className="block text-[12px]">{value}</b>
-      <span className="text-[8px] text-[#77749a] dark:text-[#c4c1d4]">{label}</span>
+    <div className="rounded-xl border border-line bg-panel-soft px-3 py-4 text-center text-ink dark:border-night-line dark:bg-night-raised dark:text-night-text">
+      <b className="block text-xl font-semibold tabular-nums">{value}</b>
+      <span className="mt-1 block text-xs text-muted dark:text-night-muted">{label}</span>
     </div>
   );
 }

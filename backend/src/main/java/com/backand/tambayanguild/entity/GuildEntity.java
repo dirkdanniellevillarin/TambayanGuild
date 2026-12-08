@@ -27,6 +27,12 @@ public class GuildEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "guild_image_url", columnDefinition = "TEXT")
+    private String guildImageUrl;
+
+    @Column(name = "is_public", nullable = false, columnDefinition = "BOOLEAN NOT NULL DEFAULT TRUE")
+    private boolean isPublic = true;
+
     //GuildEntity creation date
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -34,6 +40,15 @@ public class GuildEntity {
     @Column(name = "invite_code", nullable = false, unique = true, length = 12)
     @com.fasterxml.jackson.annotation.JsonIgnore
     private String inviteCode;
+
+    @Column(name = "current_streak", nullable = false)
+    private int currentStreak = 0;
+
+    @Column(name = "best_streak", nullable = false)
+    private int bestStreak = 0;
+
+    @Column(name = "last_study_date")
+    private java.time.LocalDate lastStudyDate;
 
     public GuildEntity() {}
 
@@ -78,8 +93,24 @@ public class GuildEntity {
         return description; 
     }
 
+    public String getGuildImageUrl() {
+        return guildImageUrl;
+    }
+
     public void setDescription(String description) { 
         this.description = description; 
+    }
+
+    public void setGuildImageUrl(String guildImageUrl) {
+        this.guildImageUrl = guildImageUrl;
+    }
+
+    public boolean getIsPublic() {
+        return isPublic;
+    }
+
+    public void setIsPublic(boolean isPublic) {
+        this.isPublic = isPublic;
     }
 
     public LocalDateTime getCreatedAt() { 
@@ -88,5 +119,11 @@ public class GuildEntity {
 
     public String getInviteCode() { return inviteCode; }
     public void setInviteCode(String inviteCode) { this.inviteCode = inviteCode; }
+    public int getCurrentStreak() { return currentStreak; }
+    public void setCurrentStreak(int currentStreak) { this.currentStreak = currentStreak; }
+    public int getBestStreak() { return bestStreak; }
+    public void setBestStreak(int bestStreak) { this.bestStreak = bestStreak; }
+    public java.time.LocalDate getLastStudyDate() { return lastStudyDate; }
+    public void setLastStudyDate(java.time.LocalDate lastStudyDate) { this.lastStudyDate = lastStudyDate; }
     
 }

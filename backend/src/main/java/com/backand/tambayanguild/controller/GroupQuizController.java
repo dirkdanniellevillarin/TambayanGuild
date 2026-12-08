@@ -36,12 +36,12 @@ public class GroupQuizController {
     @PostMapping("/{id}/start")
     public Object start(@PathVariable Long id, @RequestParam(required=false) Long userId) { userId=current.requireUserId();return gqserv.start(id,userId); }
 
-    @PostMapping("/{id}/submit")
-    public Object submit(@PathVariable Long id, @RequestParam(required=false) Long userId, @RequestBody QuizSubmission submission) {
-        userId=current.requireUserId();return gqserv.submit(id,userId,submission.answers());
+    @PostMapping("/{id}/answer")
+    public Object answer(@PathVariable Long id, @RequestBody QuizAnswerRequest request) {
+        return gqserv.answerQuestion(id,current.requireUserId(),request.questionId(),request.answer());
     }
 
-    public record QuizSubmission(java.util.Map<Long,String> answers) {}
+    public record QuizAnswerRequest(Long questionId,String answer) {}
 
     // Read
     @GetMapping("/getAllGroupQuizzes")

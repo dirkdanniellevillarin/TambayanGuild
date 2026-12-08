@@ -14,5 +14,7 @@ import java.util.Map;
  @GetMapping("/dashboard") public Map<String,Object> dashboard(){return progress.dashboard(current.requireUserId());}
  @GetMapping("/badges") public Object badges(){return progress.badges(current.requireUserId());}
  @GetMapping("/quests") public Object quests(){return progress.questProgress(current.requireUserId());}
+ @PostMapping("/study-minutes") public Object addStudyMinutes(@RequestBody StudyMinutesRequest request){Long userId=current.requireUserId();progress.recordStudyMinutes(userId,request.minutes(),request.syncId());return progress.questProgress(userId);}
+ public record StudyMinutesRequest(int minutes,String syncId){}
  @PutMapping("/profile") public Object updateProfile(@RequestBody UserController.ProfileUpdate request){Long id=current.requireUserId();return users.profileView(users.updateProfile(id,id,request.displayName(),request.avatarUrl()));}
 }

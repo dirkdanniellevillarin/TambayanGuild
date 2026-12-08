@@ -26,5 +26,5 @@ import java.util.List;
  }
  @Transactional public ChatMessageEntity send(Long guildId,Long userId,String content){if(content==null||content.isBlank()||content.length()>2000)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Message must contain 1 to 2000 characters");var member=progress.requireMember(guildId,userId);var guild=guilds.findById(guildId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Guild not found"));return messages.save(new ChatMessageEntity(guild,member.getUser(),content.trim()));}
  public record ChatPage(List<ChatMessageView> messages,boolean hasMore){}
- public record ChatMessageView(Long id,Long guildId,Long userId,String username,String content,java.time.LocalDateTime sentAt){static ChatMessageView from(ChatMessageEntity row){return new ChatMessageView(row.getId(),row.getGuildId(),row.getUserId(),row.getUsername(),row.getContent(),row.getSentAt());}}
+ public record ChatMessageView(Long id,Long guildId,Long userId,String username,String avatarUrl,String content,java.time.LocalDateTime sentAt){static ChatMessageView from(ChatMessageEntity row){return new ChatMessageView(row.getId(),row.getGuildId(),row.getUserId(),row.getUsername(),row.getAvatarUrl(),row.getContent(),row.getSentAt());}}
 }

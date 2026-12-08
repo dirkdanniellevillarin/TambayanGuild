@@ -86,7 +86,7 @@ export default function ChatSide({ user }) {
             if (messageBox.current)
               messageBox.current.scrollTop = messageBox.current.scrollHeight;
           });
-          timer = window.setTimeout(checkNewMessages, 10000);
+          timer = window.setTimeout(checkNewMessages, 5000);
         }
       } catch (error) {
         if (isMounted && error.name !== "AbortError") setError(error.message);
@@ -127,11 +127,11 @@ export default function ChatSide({ user }) {
               latestMessage.current?.scrollIntoView({ behavior: "smooth" }),
             );
         }
-        if (isMounted) timer = window.setTimeout(checkNewMessages, 10000);
+        if (isMounted) timer = window.setTimeout(checkNewMessages, 5000);
       } catch (error) {
         if (isMounted && error.name !== "AbortError" && error.status !== 401) {
           setError(error.message);
-          timer = window.setTimeout(checkNewMessages, 20000);
+          timer = window.setTimeout(checkNewMessages, 10000);
         }
       }
     }
@@ -189,22 +189,20 @@ export default function ChatSide({ user }) {
   }
   return (
     <aside
-      className={`flex min-h-[340px] flex-col rounded-2xl border border-[#e5e4eb]
-        bg-white shadow-sm dark:border-[#39364a] dark:bg-[#242236]
-        dark:text-[#f4f3fa] lg:sticky lg:top-5 lg:h-[calc(100vh-40px)] lg:min-h-0`}
+      className={`flex min-h-[340px] flex-col rounded-2xl border border-line
+        bg-panel shadow-sm dark:border-night-line dark:bg-night-panel
+        dark:text-night-text xl:sticky xl:top-6 xl:h-[calc(100vh-48px)] xl:min-h-0`}
     >
-      <div className="border-b border-[#f0eef7] p-4">
-        <h2 className="m-0 text-[13px] font-bold">Guild chat</h2>
-        <p className="mb-2 mt-1 text-[9px] text-[#77749a]">
+      <div className="border-b border-line p-5 dark:border-night-line">
+        <h2 className="m-0 text-base font-semibold">Guild chat</h2>
+        <p className="mb-3 mt-1 text-xs text-muted dark:text-night-muted">
           Talk with your guild members
         </p>
         <select
           aria-label="Choose guild chat"
           value={guildId}
           onChange={(event) => setGuildId(event.target.value)}
-          className={`h-9 w-full rounded-[9px] border border-[#abdcc0] bg-[#d9f7e8]
-            px-2 text-[10px] text-[#174d32] dark:border-[#3b7254]
-            dark:bg-[#234b36] dark:text-[#e7fff0]`}
+          className="h-11 w-full rounded-xl border border-line bg-panel-soft px-3 text-sm text-ink outline-none focus:border-accent dark:border-night-line dark:bg-night-raised dark:text-night-text"
         >
           {guilds.map((guild) => (
             <option key={guild.id} value={guild.id}>
@@ -213,14 +211,14 @@ export default function ChatSide({ user }) {
           ))}
         </select>
       </div>
-      <div ref={messageBox} className="flex-1 space-y-3 overflow-y-auto p-3">
+      <div ref={messageBox} className="flex-1 space-y-4 overflow-y-auto p-4">
 
         {hasOlderMessages && (
           <button
             onClick={loadOlderMessages}
             disabled={loadingOlder}
-            className="w-full rounded-lg bg-[#f5f3fb] py-2 text-[9px]
-              font-semibold text-[#5b4bdb] disabled:opacity-50"
+            className="w-full rounded-lg bg-panel-soft py-2 text-xs
+              font-semibold text-accent disabled:opacity-50"
           >
             {loadingOlder
               ? "Loading older messages…"
@@ -229,25 +227,25 @@ export default function ChatSide({ user }) {
         )}
 
         {loadingHistory && (
-          <p className="py-5 text-center text-[10px] text-[#77749a]">
+          <p className="py-5 text-center text-xs text-muted">
             Loading recent messages…
           </p>
         )}
 
         {error && (
-          <p className="rounded-lg bg-rose-50 p-2 text-[9px] text-rose-700">
+          <p className="rounded-lg bg-rose-50 p-2 text-xs text-rose-700">
             {error}
           </p>
         )}
 
         {!guilds.length && (
-          <p className="py-8 text-center text-[10px] text-[#77749a]">
+          <p className="py-8 text-center text-xs text-muted">
             Join or create a guild to use chat.
           </p>
         )}
 
         {guilds.length > 0 && !loadingHistory && !messages.length && (
-          <p className="py-8 text-center text-[10px] text-[#77749a]">
+          <p className="py-8 text-center text-xs text-muted">
             No messages yet. Say hello!
           </p>
         )}
@@ -260,10 +258,12 @@ export default function ChatSide({ user }) {
             <Avatar
               name={message.username}
               imageUrl={
-                message.userId === user.id
+                message.avatarUrl ||
+                (String(message.userId) === String(user.id)
                   ? user.avatarUrl || ""
-                  : guildMembers.find((member) => member.userId === message.userId)
-                      ?.avatarUrl || ""
+                  : guildMembers.find(
+                      (member) => String(member.userId) === String(message.userId),
+                    )?.avatarUrl || "")
               }
               size="size-7"
             />
@@ -271,14 +271,14 @@ export default function ChatSide({ user }) {
             <div
               className={`max-w-[85%] rounded-xl px-3 py-2
                 ${message.userId === user.id
-                  ? "bg-[#5b4bdb] text-white"
-                  : "bg-[#d9f7e8] text-[#174d32] dark:bg-[#234b36] dark:text-[#e7fff0]"}`}
+                  ? "bg-accent text-white"
+                  : "bg-chat text-chat-text dark:bg-chat-night dark:text-chat-night-text"}`}
             >
-              <b className="block text-[8px]">{message.username}</b>
-              <p className="m-0 whitespace-pre-wrap break-words text-[10px]">
+              <b className="block text-xs">{message.username}</b>
+              <p className="m-0 whitespace-pre-wrap break-words text-xs">
                 {message.content}
               </p>
-              <time className="mt-1 block text-right text-[7px] opacity-70">
+              <time className="mt-1 block text-right text-xs opacity-70">
 
                 {message.sentAt
                   ? new Date(message.sentAt).toLocaleTimeString([], {
@@ -294,7 +294,7 @@ export default function ChatSide({ user }) {
       </div>
       <form
         onSubmit={sendMessage}
-        className="flex gap-2 border-t border-[#f0eef7] p-3"
+        className="flex gap-2 border-t border-line p-4 dark:border-night-line"
       >
         <input
           value={draft}
@@ -302,11 +302,11 @@ export default function ChatSide({ user }) {
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Write a message…"
           disabled={!guildId}
-          className="min-w-0 flex-1 rounded-[10px] border border-[#dedaf8] px-3 py-2 text-[10px] outline-none focus:border-[#7a6ce0]"
+          className="min-w-0 flex-1 rounded-xl border border-line bg-panel-soft px-3 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-accent dark:border-night-line dark:bg-night-raised dark:text-night-text"
         />
         <button
           disabled={!guildId || !draft.trim()}
-          className="rounded-[10px] bg-[#5b4bdb] px-3 text-[10px] font-semibold text-white disabled:opacity-50"
+          className="rounded-xl bg-accent px-4 text-sm font-semibold text-white transition duration-200 ease-out motion-safe:hover:-translate-y-0.5 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           Send
         </button>

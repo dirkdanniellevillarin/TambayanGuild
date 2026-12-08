@@ -8,4 +8,5 @@ import com.backand.tambayanguild.entity.GroupQuizEntity;
 @Repository
 public interface GroupQuizRepository extends JpaRepository<GroupQuizEntity, Long> {
     List<GroupQuizEntity> findByGuild_Id(Long guildId);
+    List<GroupQuizEntity> findByStatusIn(List<String> statuses);
 }

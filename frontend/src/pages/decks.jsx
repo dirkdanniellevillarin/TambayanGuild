@@ -17,6 +17,7 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   async function loadDecks() {
     setLoading(true);
     setError("");
@@ -48,7 +49,18 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
     }
   }
   useEffect(() => {
-    loadDecks();
+    const firstLoad = window.setTimeout(() => loadDecks(), 0);
+    function updateConnection() {
+      setIsOnline(navigator.onLine);
+      if (navigator.onLine) window.setTimeout(() => loadDecks(), 0);
+    }
+    window.addEventListener("online", updateConnection);
+    window.addEventListener("offline", updateConnection);
+    return () => {
+      window.clearTimeout(firstLoad);
+      window.removeEventListener("online", updateConnection);
+      window.removeEventListener("offline", updateConnection);
+    };
   }, []);
   const guildDecks = guildId
     ? decks.filter((deck) => String(deck.guildId) === guildId)
@@ -88,11 +100,17 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
       />
       <ErrorBanner error={error} />
 
-      {notice && <p className="mb-3 text-[10px] text-emerald-700">{notice}</p>}
+      {!isOnline && (
+        <p className="mb-3 rounded-lg border border-line bg-panel-soft px-3 py-2 text-xs text-muted dark:border-night-line dark:bg-night-raised">
+          Offline study library · previously loaded decks and flashcards are available to view. Changes and quizzes need a connection.
+        </p>
+      )}
+
+      {notice && <p className="mb-3 text-xs text-emerald-700">{notice}</p>}
 
       {showCreate && (
         <Panel className="mb-4">
-          <h3 className="mb-3 mt-0 text-[12px] font-bold">
+          <h3 className="mb-3 mt-0 text-sm font-bold">
             Create a shared deck
           </h3>
 
@@ -107,9 +125,8 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
                 }
               />
               <select
-                className={`h-10 rounded-[10px] border border-[#dedaf8] bg-white px-3
-                  text-[11px] text-[#272440] outline-none focus:border-[#7a6ce0]
-                  focus:ring-2 focus:ring-[#5b4bdb]/10`}
+                aria-label="Select a guild for this deck"
+                className="h-11 rounded-xl border border-line bg-panel px-3 text-sm text-ink outline-none focus:border-accent dark:border-night-line dark:bg-night-raised dark:text-night-text"
                 required
                 value={guildId}
                 onChange={(event) => setGuildId(event.target.value)}
@@ -139,7 +156,7 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
               </PrimaryButton>
             </form>
           ) : (
-            <p className="m-0 text-[10px] text-[#77749a]">
+            <p className="m-0 text-xs text-muted">
               Join or create a guild before making a shared deck.
             </p>
           )}
@@ -153,10 +170,10 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
             <button
               key={guild.id}
               onClick={() => setGuildId(String(guild.id))}
-              className={`rounded-full px-3 py-2 text-[9px] font-semibold
+              className={`rounded-full px-3 py-2 text-xs font-semibold transition-colors hover:bg-accent-soft dark:hover:bg-night-line
                 ${String(guild.id) === guildId
-                  ? "bg-[#211e3d] text-white"
-                  : "bg-white text-[#4a476b]"}`}
+                  ? "bg-ink text-white"
+                  : "bg-panel text-ink-soft dark:bg-night-raised dark:text-night-text"}`}
             >
               {guild.name}
             </button>
@@ -180,7 +197,7 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
           ))}
 
           {!guildDecks.length && (
-            <Panel className="text-[11px] text-[#77749a]">
+            <Panel className="text-sm text-muted">
               No decks in this guild yet.
             </Panel>
           )}

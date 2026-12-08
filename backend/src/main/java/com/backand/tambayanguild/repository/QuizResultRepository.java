@@ -6,4 +6,5 @@ import java.util.Optional;
 public interface QuizResultRepository extends JpaRepository<QuizResultEntity,Long> {
  Optional<QuizResultEntity> findByGroupQuiz_IdAndUser_Id(Long quizId,Long userId);
  List<QuizResultEntity> findByGroupQuiz_IdOrderByScoreDesc(Long quizId);
+ void deleteByGroupQuiz_Id(Long quizId);
 }

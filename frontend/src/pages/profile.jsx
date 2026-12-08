@@ -72,12 +72,12 @@ export default function ProfilePage({ user, onUserUpdate }) {
         <Loading label="Loading your profile…" />
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(220px,.75fr)_minmax(0,1.5fr)]">
-          <Panel className="flex flex-col items-center text-center">
-            <Avatar name={profile.username} size="size-28" imageUrl={avatarPreview || profile.avatarUrl} />
-            <h3 className="mb-1 mt-3 text-[15px] font-bold">
+          <Panel className={`flex flex-col items-center text-center ${profile.equippedThemeCode === "theme-violet" ? "border-accent bg-accent-soft/40 dark:bg-accent/10" : ""}`}>
+            <Avatar name={profile.username} size="size-28" imageUrl={avatarPreview || profile.avatarUrl} equippedAvatarCode={profile.equippedAvatarCode} />
+            <h3 className="mb-1 mt-3 text-base font-bold">
               {profile.username}
             </h3>
-            <p className="m-0 text-[10px] text-[#77749a]">{profile.email}</p>
+            <p className="m-0 text-xs text-muted">{profile.email}</p>
             <div className="mt-4 grid w-full grid-cols-3 gap-2">
               <Stat label="XP" value={profile.xp || 0} />
               <Stat label="Coins" value={profile.coins || 0} />
@@ -86,9 +86,9 @@ export default function ProfilePage({ user, onUserUpdate }) {
           </Panel>
           <div className="space-y-4">
             <Panel>
-              <h3 className="mb-3 mt-0 text-[12px] font-bold">Edit profile</h3>
+              <h3 className="mb-3 mt-0 text-sm font-bold">Edit profile</h3>
               <form onSubmit={save} className="space-y-3">
-                <label className="block text-[10px] font-medium">
+                <label className="block text-xs font-medium">
                   Display name
                   <TextInput
                     required
@@ -98,12 +98,12 @@ export default function ProfilePage({ user, onUserUpdate }) {
                     onChange={(e) => setName(e.target.value)}
                   />
                 </label>
-                <label className="block text-[11px] font-semibold text-[#211e3d] dark:text-[#f4f3fa]">
+                <label className="block text-sm font-semibold text-ink dark:text-night-text">
                   Choose a photo from your device
                   <input
                     type="file"
                     accept="image/*"
-                    className="mt-2 block w-full cursor-pointer rounded-lg border border-[#dedaf8] bg-white p-2 text-[10px] text-[#4a476b] file:mr-3 file:rounded-md file:border-0 file:bg-[#5b4bdb] file:px-3 file:py-2 file:font-semibold file:text-white hover:file:bg-[#4e3fc2] dark:border-[#49425f] dark:bg-[#302b45] dark:text-[#f4f1ff]"
+                    className="mt-2 block w-full cursor-pointer rounded-lg border border-line bg-white p-2 text-xs text-ink-soft file:mr-3 file:rounded-md file:border-0 file:bg-accent file:px-3 file:py-2 file:font-semibold file:text-white hover:file:bg-accent-hover dark:border-night-line dark:bg-night-raised dark:text-night-text"
                     onChange={(event) => {
                       const file = event.target.files?.[0];
                       if (!file) return;
@@ -115,16 +115,16 @@ export default function ProfilePage({ user, onUserUpdate }) {
                       setAvatarFile(file);
                     }}
                   />
-                  <span className="mt-2 block text-[9px] font-normal text-[#77749a] dark:text-[#c4c1d4]">Select an image file. It will be resized before it is saved.</span>
+                  <span className="mt-2 block text-xs font-normal text-muted dark:text-night-muted">Select an image file. It will be resized before it is saved.</span>
                 </label>
                 {notice && (
-                  <p className="m-0 text-[10px] text-emerald-700">{notice}</p>
+                  <p className="m-0 text-xs text-emerald-700">{notice}</p>
                 )}
                 <PrimaryButton type="submit">Save changes</PrimaryButton>
               </form>
             </Panel>
             <Panel>
-              <h3 className="mb-3 mt-0 text-[12px] font-bold">
+              <h3 className="mb-3 mt-0 text-sm font-bold">
                 Badge showcase
               </h3>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -133,12 +133,14 @@ export default function ProfilePage({ user, onUserUpdate }) {
                   return (
                     <div
                       key={badge.id || badge.code || badge.name}
-                      className="rounded-xl bg-[#f8f7fd] p-3"
+                      className="flex items-center gap-2 rounded-xl border border-line bg-panel-soft p-3 dark:border-night-line dark:bg-night-raised"
                     >
-                      <span className="text-xl">{badge.icon || "🏅"}</span>
-                      <b className="ml-2 text-[10px]">{badge.name}</b>
+                      <span className="grid size-8 place-items-center rounded-full bg-warning-soft text-xs font-semibold text-warning">
+                        {badge.name?.slice(0, 1) || "B"}
+                      </span>
+                      <b className="ml-2 text-sm">{badge.name}</b>
                       {badge.description && (
-                        <p className="mb-0 mt-1 text-[9px] text-[#77749a]">
+                        <p className="mb-0 mt-1 text-xs text-muted">
                           {badge.description}
                         </p>
                       )}
@@ -146,7 +148,7 @@ export default function ProfilePage({ user, onUserUpdate }) {
                   );
                 })}
                 {!badges.length && (
-                  <p className="text-[10px] text-[#77749a]">
+                  <p className="text-xs text-muted">
                     Earn badges by completing study activities.
                   </p>
                 )}

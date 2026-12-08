@@ -34,28 +34,28 @@ export default function QuestsPage() {
             <Panel key={quest.id}>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="m-0 text-[13px] font-semibold">
+                  <h3 className="m-0 text-sm font-semibold">
                     {quest.name}
                   </h3>
-                  <p className="mb-3 mt-1 text-[10px] text-[#77749a]">
+                  <p className="mb-3 mt-1 text-xs text-muted">
                     {quest.description}
                   </p>
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-semibold ${completed ? "bg-emerald-50 text-emerald-700" : "bg-[#eeeaff] text-[#5b4bdb]"}`}
+                  className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${completed ? "bg-emerald-50 text-emerald-700" : "bg-accent-soft text-accent"}`}
                 >
                   {completed ? "Done" : `+${quest.rewardXp} XP`}
                 </span>
               </div>
               <Meter value={progress} max={quest.targetCount} />
-              <p className="mb-0 mt-2 text-[9px] text-[#77749a]">
+              <p className="mb-0 mt-2 text-xs text-muted">
                 {progress} / {quest.targetCount}
                 {quest.rewardCoins ? ` · +${quest.rewardCoins} coins` : ""}
               </p>
             </Panel>
           ))}
           {!quests.length && (
-            <Panel className="text-[10px] text-[#77749a]">
+            <Panel className="text-xs text-muted">
               No quests are available right now.
             </Panel>
           )}

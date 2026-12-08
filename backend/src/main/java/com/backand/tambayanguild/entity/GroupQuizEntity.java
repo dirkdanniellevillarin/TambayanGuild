@@ -46,6 +46,15 @@ public class GroupQuizEntity {
     @Column(name = "scheduled_at")
     private LocalDateTime scheduledAt;
 
+    @Column(name = "scheduled_ends_at")
+    private LocalDateTime scheduledEndsAt;
+
+    @Column(name = "current_question_index", nullable = false)
+    private Integer currentQuestionIndex = 0;
+
+    @Column(name = "question_started_at")
+    private LocalDateTime questionStartedAt;
+
     @Column(name="started_at")
     private LocalDateTime startedAt;
 
@@ -88,6 +97,12 @@ public class GroupQuizEntity {
     public void setTimeLimitSeconds(Integer timeLimitSeconds) { this.timeLimitSeconds = timeLimitSeconds; }
     public LocalDateTime getScheduledAt() { return scheduledAt; }
     public void setScheduledAt(LocalDateTime scheduledAt) { this.scheduledAt = scheduledAt; }
+    public LocalDateTime getScheduledEndsAt() { return scheduledEndsAt; }
+    public void setScheduledEndsAt(LocalDateTime scheduledEndsAt) { this.scheduledEndsAt = scheduledEndsAt; }
+    public Integer getCurrentQuestionIndex() { return currentQuestionIndex == null ? 0 : currentQuestionIndex; }
+    public void setCurrentQuestionIndex(Integer currentQuestionIndex) { this.currentQuestionIndex = currentQuestionIndex; }
+    public LocalDateTime getQuestionStartedAt() { return questionStartedAt; }
+    public void setQuestionStartedAt(LocalDateTime questionStartedAt) { this.questionStartedAt = questionStartedAt; }
     public LocalDateTime getStartedAt(){return startedAt;}
     public void setStartedAt(LocalDateTime startedAt){this.startedAt=startedAt;}
     public LocalDateTime getEndsAt(){return endsAt;}

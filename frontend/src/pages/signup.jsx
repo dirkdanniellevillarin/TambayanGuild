@@ -59,28 +59,28 @@ export default function SignUpPage({ onSwitchToLogin }) {
   }
 
   return (
-    <div className="auth-page grid min-h-screen grid-cols-1 bg-[#f6f5fd] text-[#20203a] md:grid-cols-[42%_58%]">
+    <div className="auth-page grid min-h-screen grid-cols-1 bg-page text-ink dark:bg-night dark:text-night-text md:grid-cols-[42%_58%]">
       <BrandPanel />
-      <main className="flex items-center justify-center px-6 py-[42px] md:px-7 md:py-12">
-        <div className="w-full max-w-[410px]">
-          <header className="mb-[25px]">
-            <h2 className="mb-[7px] text-[29px] font-bold leading-[1.2] tracking-[-.65px] text-[#20203a]">
+      <main className="motion-safe:animate-fade-up flex items-center justify-center px-6 py-10 md:px-10 md:py-12">
+        <div className="w-full max-w-[420px]">
+          <header className="mb-8">
+            <h2 className="mb-[7px] font-display text-3xl font-normal leading-tight tracking-tight text-ink dark:text-night-text sm:text-4xl">
               Create your account
             </h2>
-            <p className="m-0 text-[13px] text-[#77778d]">
+            <p className="m-0 text-sm text-muted">
               Join a guild and start earning XP with your classmates.
             </p>
           </header>
           <form onSubmit={handleSubmit}>
-            <div className="mb-[17px]">
+            <div className="mb-5">
               <label
-                className="mb-[7px] block text-xs font-semibold text-[#404057]"
+                className="mb-2 block text-sm font-semibold text-ink-soft dark:text-night-muted"
                 htmlFor="displayName"
               >
                 Display name
               </label>
               <input
-                className="h-[46px] w-full rounded-[9px] border border-[#e1e0ed] bg-white px-[13px] text-[13px] text-[#28283f] outline-none transition placeholder:text-[#aaa9bb] focus:border-[#6754e7] focus:ring-[3px] focus:ring-[#6754e7]/15"
+                className="h-12 w-full rounded-xl border border-line bg-panel px-4 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15 dark:border-night-line dark:bg-night-panel dark:text-night-text"
                 id="displayName"
                 name="displayName"
                 type="text"
@@ -92,15 +92,15 @@ export default function SignUpPage({ onSwitchToLogin }) {
                 onChange={handleChange}
               />
             </div>
-            <div className="mb-[17px]">
+            <div className="mb-5">
               <label
-                className="mb-[7px] block text-xs font-semibold text-[#404057]"
+                className="mb-2 block text-sm font-semibold text-ink-soft dark:text-night-muted"
                 htmlFor="signup-email"
               >
                 School email
               </label>
               <input
-                className="h-[46px] w-full rounded-[9px] border border-[#e1e0ed] bg-white px-[13px] text-[13px] text-[#28283f] outline-none transition placeholder:text-[#aaa9bb] focus:border-[#6754e7] focus:ring-[3px] focus:ring-[#6754e7]/15"
+                className="h-12 w-full rounded-xl border border-line bg-panel px-4 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15 dark:border-night-line dark:bg-night-panel dark:text-night-text"
                 id="signup-email"
                 name="email"
                 type="email"
@@ -111,15 +111,15 @@ export default function SignUpPage({ onSwitchToLogin }) {
                 onChange={handleChange}
               />
             </div>
-            <div className="mb-[17px]">
+            <div className="mb-5">
               <label
-                className="mb-[7px] block text-xs font-semibold text-[#404057]"
+                className="mb-2 block text-sm font-semibold text-ink-soft dark:text-night-muted"
                 htmlFor="signup-password"
               >
                 Password
               </label>
               <input
-                className="h-[46px] w-full rounded-[9px] border border-[#e1e0ed] bg-white px-[13px] text-[13px] text-[#28283f] outline-none transition placeholder:text-[#aaa9bb] focus:border-[#6754e7] focus:ring-[3px] focus:ring-[#6754e7]/15"
+                className="h-12 w-full rounded-xl border border-line bg-panel px-4 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15 dark:border-night-line dark:bg-night-panel dark:text-night-text"
                 id="signup-password"
                 name="password"
                 type="password"
@@ -133,7 +133,7 @@ export default function SignUpPage({ onSwitchToLogin }) {
             </div>
             {error && (
               <p
-                className="mb-[10px] text-xs leading-[1.5] text-[#b42336]"
+                className="mb-3 text-sm leading-6 text-rose-700"
                 role="alert"
               >
                 {error}
@@ -141,24 +141,24 @@ export default function SignUpPage({ onSwitchToLogin }) {
             )}
             {success && (
               <p
-                className="mb-[10px] text-xs leading-[1.5] text-[#07854a]"
+                className="mb-3 text-sm leading-6 text-success"
                 role="status"
               >
                 {success}
               </p>
             )}
             <button
-              className="mt-1 min-h-[45px] w-full rounded-[9px] border-0 bg-[#5b48df] text-[13px] font-semibold text-white transition hover:bg-[#4d3acd] disabled:cursor-wait disabled:opacity-70"
+              className="mt-2 min-h-12 w-full rounded-xl border-0 bg-accent text-sm font-semibold text-white transition duration-200 ease-out motion-safe:hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-md disabled:cursor-wait disabled:opacity-70"
               type="submit"
               disabled={submitting}
             >
               {submitting ? "Creating account…" : "Create account"}
             </button>
           </form>
-          <p className="mt-[18px] text-center text-xs text-[#858499]">
+          <p className="mt-5 text-center text-sm text-muted dark:text-night-muted">
             Already have an account?{" "}
             <button
-              className="border-0 bg-transparent p-0 font-semibold text-[#5541d5] hover:underline"
+              className="border-0 bg-transparent p-0 font-semibold text-accent hover:underline"
               type="button"
               onClick={onSwitchToLogin}
             >

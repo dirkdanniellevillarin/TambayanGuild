@@ -12,5 +12,5 @@ public class ChatMessageEntity {
     @Column(name="sent_at",nullable=false) private LocalDateTime sentAt;
     protected ChatMessageEntity() {}
     public ChatMessageEntity(GuildEntity guild,UserEntity user,String content){this.guild=guild;this.user=user;this.content=content;this.sentAt=LocalDateTime.now();}
-    public Long getId(){return id;} public Long getGuildId(){return guild.getId();} public Long getUserId(){return user.getId();} public String getUsername(){return user.getUsername();} public String getContent(){return content;} public LocalDateTime getSentAt(){return sentAt;}
+    public Long getId(){return id;} public Long getGuildId(){return guild.getId();} public Long getUserId(){return user.getId();} public String getUsername(){return user.getUsername();} public String getAvatarUrl(){return user.getAvatarUrl();} public String getContent(){return content;} public LocalDateTime getSentAt(){return sentAt;}
 }

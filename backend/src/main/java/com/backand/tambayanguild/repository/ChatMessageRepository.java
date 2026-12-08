@@ -7,4 +7,5 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessageEntity,L
  List<ChatMessageEntity> findByGuild_IdOrderByIdDesc(Long guildId, Pageable pageable);
  List<ChatMessageEntity> findByGuild_IdAndIdLessThanOrderByIdDesc(Long guildId, Long beforeId, Pageable pageable);
  List<ChatMessageEntity> findByGuild_IdAndIdGreaterThanOrderByIdAsc(Long guildId, Long afterId, Pageable pageable);
+ List<ChatMessageEntity> findByGuild_Id(Long guildId);
 }

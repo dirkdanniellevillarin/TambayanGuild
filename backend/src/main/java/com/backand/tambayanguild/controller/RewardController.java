@@ -9,4 +9,5 @@ import org.springframework.web.bind.annotation.*;
  @GetMapping("/store") public Object catalog(){current.requireUserId();return rewards.catalogViews();}
  @GetMapping("/users/{userId}") public Object inventory(@PathVariable Long userId){current.requireUser(userId);return rewards.inventoryViews(current.requireUserId());}
  @PostMapping("/users/{userId}/purchase/{code}") public Object purchase(@PathVariable Long userId,@PathVariable String code){current.requireUser(userId);return rewards.purchase(current.requireUserId(),code);}
+ @PutMapping("/users/{userId}/equip/{code}") public Object equip(@PathVariable Long userId,@PathVariable String code){current.requireUser(userId);return rewards.equip(current.requireUserId(),code);}
 }

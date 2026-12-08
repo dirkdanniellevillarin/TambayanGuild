@@ -12,23 +12,23 @@ export default function EditableCard({ card, index, onSave, onDelete }) {
   return (
     <Panel className="p-4">
       <div className="mb-3 flex items-center justify-between">
-        <span className="text-[9px] font-bold uppercase tracking-wide text-[#9995b5]">
+        <span className="text-xs font-bold uppercase tracking-wide text-muted">
           Card {index + 1}
         </span>
         <button
           onClick={() => onDelete(card)}
-          className="text-[9px] text-rose-600"
+          className="text-xs text-rose-600"
         >
           Delete
         </button>
       </div>
-      <label className="mb-1 block text-[9px] font-semibold">Question</label>
+      <label className="mb-1 block text-xs font-semibold">Question</label>
       <TextInput
         className="mb-3"
         value={question}
         onChange={(event) => setQuestion(event.target.value)}
       />
-      <label className="mb-1 block text-[9px] font-semibold">Answer</label>
+      <label className="mb-1 block text-xs font-semibold">Answer</label>
       <TextInput
         className="mb-3"
         value={answer}
@@ -36,7 +36,7 @@ export default function EditableCard({ card, index, onSave, onDelete }) {
       />
       <button
         onClick={() => onSave(card, { question, answer })}
-        className="rounded-[10px] bg-[#5b4bdb] px-4 py-2.5 text-[11px] font-semibold text-white transition hover:bg-[#4e3fc2]"
+        className="rounded-[10px] bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
       >
         Save card
       </button>

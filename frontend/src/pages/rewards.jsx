@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { api, apiPost } from "../services/api.js";
+import { api, apiPost, apiPut } from "../services/api.js";
 import Panel from "../components/Panel.jsx";
 import PageHeading from "../components/PageHeading.jsx";
 import PrimaryButton from "../components/PrimaryButton.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
+import rewardsImage from "../assets/rewards.png";
 export default function RewardsPage({ user, onUserUpdate }) {
   const [items, setItems] = useState([]);
   const [owned, setOwned] = useState([]);
@@ -33,10 +34,21 @@ export default function RewardsPage({ user, onUserUpdate }) {
     setNotice("");
     try {
       await apiPost(
-        `/api/rewards/users/${user.id}/buyReward/${encodeURIComponent(code)}`,
+        `/api/rewards/users/${user.id}/purchase/${encodeURIComponent(code)}`,
         {},
       );
       setNotice("Reward purchased!");
+      await loadRewards();
+    } catch (error) {
+      setError(error.message);
+    }
+  }
+  async function equipReward(code) {
+    setError("");
+    setNotice("");
+    try {
+      await apiPut(`/api/rewards/users/${user.id}/equip/${encodeURIComponent(code)}`, {});
+      setNotice("Reward equipped on your profile.");
       await loadRewards();
     } catch (error) {
       setError(error.message);
@@ -52,7 +64,7 @@ export default function RewardsPage({ user, onUserUpdate }) {
       />
       <ErrorBanner error={error} />
 
-      {notice && <p className="mb-4 text-[10px] text-emerald-700">{notice}</p>}
+      {notice && <p className="mb-4 text-xs text-emerald-700">{notice}</p>}
 
       {loading ? (
         <Loading label="Loading rewards…" />
@@ -60,35 +72,43 @@ export default function RewardsPage({ user, onUserUpdate }) {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => {
             const alreadyOwned = ownedRewardCodes.has(item.code);
+            const isEquipped = item.category === "AVATAR"
+              ? profile.equippedAvatarCode === item.code
+              : profile.equippedThemeCode === item.code;
             return (
               <Panel key={item.code}>
 
-                <div className="mb-3 grid size-11 place-items-center rounded-xl bg-[#f0eef7] text-xs font-bold text-[#5943e3]">
-                  {item.category === "AVATAR" ? "AV" : "RW"}
+                <div className="mb-3 grid size-11 place-items-center rounded-xl bg-panel-soft p-2">
+                  <img src={rewardsImage} alt="" className="size-full object-contain" />
                 </div>
-                <h3 className="mb-1 mt-0 text-[12px] font-bold">{item.name}</h3>
-                <p className="mb-4 mt-0 text-[10px] text-[#77749a]">
+                <h3 className="mb-1 mt-0 text-sm font-bold">{item.name}</h3>
+                <p className="mb-4 mt-0 text-xs text-muted">
                   {item.description}
                 </p>
                 <div className="flex items-center justify-between">
-                  <b className="text-[10px] text-[#5b4bdb]">
+                  <b className="text-xs text-accent">
                     {item.price} coins
                   </b>
 
-                  <PrimaryButton
-                    disabled={alreadyOwned || (profile.coins || 0) < item.price}
-                    onClick={() => buyReward(item.code)}
-                  >
-
-                    {alreadyOwned ? "Owned" : "Buy reward"}
-                  </PrimaryButton>
+                  {alreadyOwned ? (
+                    <PrimaryButton disabled={isEquipped} onClick={() => equipReward(item.code)}>
+                      {isEquipped ? "Equipped" : "Equip"}
+                    </PrimaryButton>
+                  ) : (
+                    <PrimaryButton
+                      disabled={(profile.coins || 0) < item.price}
+                      onClick={() => buyReward(item.code)}
+                    >
+                      Buy reward
+                    </PrimaryButton>
+                  )}
                 </div>
               </Panel>
             );
           })}
 
           {!items.length && (
-            <Panel className="text-[10px] text-[#77749a]">
+            <Panel className="text-xs text-muted">
               The rewards store is empty right now.
             </Panel>
           )}

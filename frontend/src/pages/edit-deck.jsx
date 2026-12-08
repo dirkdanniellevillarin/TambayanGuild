@@ -72,7 +72,7 @@ export default function EditDeckPage({ deck, onBack }) {
     <>
       <button
         onClick={onBack}
-        className="mb-3 text-[10px] font-semibold text-[#5b4bdb]"
+        className="mb-3 text-xs font-semibold text-accent"
       >
         ← Back to decks
       </button>
@@ -83,9 +83,9 @@ export default function EditDeckPage({ deck, onBack }) {
       />
       <ErrorBanner error={error} />
 
-      {notice && <p className="mb-3 text-[10px] text-emerald-700">{notice}</p>}
+      {notice && <p className="mb-3 text-xs text-emerald-700">{notice}</p>}
       <Panel className="mb-4">
-        <h3 className="mb-3 mt-0 text-[12px] font-bold">Add a flashcard</h3>
+        <h3 className="mb-3 mt-0 text-sm font-bold">Add a flashcard</h3>
         <form onSubmit={addCard} className="grid gap-2 md:grid-cols-2">
           <textarea
             required
@@ -94,8 +94,8 @@ export default function EditDeckPage({ deck, onBack }) {
               setForm({ ...form, question: event.target.value })
             }
             placeholder="Question"
-            className="min-h-20 rounded-[10px] border border-[#dedaf8] p-3
-              text-[10px] outline-none focus:border-[#7a6ce0]"
+            className="min-h-20 rounded-[10px] border border-line p-3
+              text-xs outline-none focus:border-accent"
           />
           <textarea
             required
@@ -104,8 +104,8 @@ export default function EditDeckPage({ deck, onBack }) {
               setForm({ ...form, answer: event.target.value })
             }
             placeholder="Answer"
-            className="min-h-20 rounded-[10px] border border-[#dedaf8] p-3
-              text-[10px] outline-none focus:border-[#7a6ce0]"
+            className="min-h-20 rounded-[10px] border border-line p-3
+              text-xs outline-none focus:border-accent"
           />
           <PrimaryButton type="submit" className="md:col-span-2">
             ＋ Add card
@@ -128,7 +128,7 @@ export default function EditDeckPage({ deck, onBack }) {
           ))}
 
           {!cards.length && (
-            <Panel className="text-[10px] text-[#77749a]">
+            <Panel className="text-xs text-muted">
               This deck has no flashcards yet.
             </Panel>
           )}

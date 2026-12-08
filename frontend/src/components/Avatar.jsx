@@ -1,4 +1,4 @@
-export default function Avatar({ name = "S", size = "size-9", imageUrl = "" }) {
+export default function Avatar({ name = "S", size = "size-9", imageUrl = "", equippedAvatarCode = "" }) {
   const initials = name
     .split(/\s+/)
     .map((word) => word[0])
@@ -8,7 +8,7 @@ export default function Avatar({ name = "S", size = "size-9", imageUrl = "" }) {
   return (
     <span
       className={`grid shrink-0 place-items-center overflow-hidden rounded-full
-        bg-[#eeeaff] font-bold text-[#5b4bdb] ${size} text-[10px]`}
+        bg-accent-soft font-semibold text-accent ${size} text-xs dark:bg-night-raised dark:text-night-text ${equippedAvatarCode === "avatar-scholar" ? "ring-2 ring-warning ring-offset-2 ring-offset-panel dark:ring-offset-night-panel" : equippedAvatarCode === "avatar-starlight" ? "ring-2 ring-accent ring-offset-2 ring-offset-panel dark:ring-offset-night-panel" : ""}`}
     >
 
       {imageUrl ? (
