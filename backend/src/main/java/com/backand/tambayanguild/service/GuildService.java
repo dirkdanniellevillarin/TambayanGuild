@@ -54,7 +54,7 @@ public class GuildService {
         return guilds.findAll().stream().filter(GuildEntity::getIsPublic).map(guild -> {
             boolean member = isMember(guild.getId(), userId);
             var application = applications.findByGuild_IdAndUser_Id(guild.getId(), userId).orElse(null);
-            var view = new java.util.LinkedHashMap<String,Object>();
+            java.util.Map<String,Object> view = new java.util.LinkedHashMap<>();
             view.put("id", guild.getId());
             view.put("name", guild.getName());
             view.put("description", guild.getDescription());
@@ -103,7 +103,7 @@ public class GuildService {
         requireLeader(guildId, leaderId);
         return applications.findByGuild_IdAndStatusOrderByRequestedAtAsc(guildId, "PENDING").stream().map(application -> {
             var applicant = application.getUser();
-            var view = new java.util.LinkedHashMap<String,Object>();
+            java.util.Map<String,Object> view = new java.util.LinkedHashMap<>();
             view.put("id", application.getId());
             view.put("userId", applicant.getId());
             view.put("username", applicant.getUsername());

@@ -19,7 +19,7 @@ public class GroupQuizService {
     @Autowired com.backand.tambayanguild.repository.DeckRepository decks;
     @Autowired com.backand.tambayanguild.repository.QuizResultRepository results;
     @Autowired com.backand.tambayanguild.service.CurrentUserService current;
-    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+    private final tools.jackson.databind.ObjectMapper objectMapper = new tools.jackson.databind.ObjectMapper();
 
     public GroupQuizService() {
     }
@@ -220,13 +220,13 @@ public class GroupQuizService {
     }
 
     private java.util.Map<Long,String> readAnswers(com.backand.tambayanguild.entity.QuizResultEntity result){
-        try{return objectMapper.readValue(result.getAnswersJson(),new com.fasterxml.jackson.core.type.TypeReference<java.util.LinkedHashMap<Long,String>>(){});}
-        catch(com.fasterxml.jackson.core.JsonProcessingException ex){throw new IllegalStateException("Could not read quiz answers",ex);}
+        try{return objectMapper.readValue(result.getAnswersJson(),new tools.jackson.core.type.TypeReference<java.util.LinkedHashMap<Long,String>>(){});}
+        catch(tools.jackson.core.JacksonException ex){throw new IllegalStateException("Could not read quiz answers",ex);}
     }
 
     private String writeAnswers(java.util.Map<Long,String> answers){
         try{return objectMapper.writeValueAsString(answers);}
-        catch(com.fasterxml.jackson.core.JsonProcessingException ex){throw new IllegalStateException("Could not save quiz answers",ex);}
+        catch(tools.jackson.core.JacksonException ex){throw new IllegalStateException("Could not save quiz answers",ex);}
     }
 
     private void advanceQuestionIfReady(GroupQuizEntity quiz){

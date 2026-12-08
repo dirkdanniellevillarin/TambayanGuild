@@ -13,6 +13,7 @@ public class GuildMembersService {
     GuildMembersRepository gmrepo;
     @Autowired com.backand.tambayanguild.repository.GuildRepository guilds;
     @Autowired com.backand.tambayanguild.repository.UserRepository users;
+    @Autowired GuildService guildService;
     @Autowired com.backand.tambayanguild.service.CurrentUserService current;
 
     public GuildMembersService() {
