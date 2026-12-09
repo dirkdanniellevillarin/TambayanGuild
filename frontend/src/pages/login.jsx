@@ -85,7 +85,7 @@ export default function LoginPage({ onSwitchToSignUp, onLogin }) {
                 School email
               </label>
               <input
-                className="h-12 w-full rounded-xl border border-line bg-panel px-4 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15 dark:border-night-line dark:bg-night-panel dark:text-night-text"
+                className="h-12 w-full rounded-xl border border-line bg-panel px-4 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15 dark:border-night-line dark:bg-night-panel dark:text-white"
                 id="login-email"
                 name="email"
                 type="email"
@@ -105,7 +105,7 @@ export default function LoginPage({ onSwitchToSignUp, onLogin }) {
               </label>
               <div className="relative">
                 <input
-                  className="h-12 w-full rounded-xl border border-line bg-panel px-4 pr-12 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15 dark:border-night-line dark:bg-night-panel dark:text-night-text"
+                  className="h-12 w-full rounded-xl border border-line bg-panel px-4 pr-12 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15 dark:border-night-line dark:bg-night-panel dark:text-white"
                   id="login-password"
                   name="password"
                   type={showPassword ? "text" : "password"}
@@ -115,19 +115,21 @@ export default function LoginPage({ onSwitchToSignUp, onLogin }) {
                   value={form.password}
                   onChange={handleChange}
                 />
-                <button
-                  type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md border-0 bg-transparent p-1 hover:bg-panel-soft focus-visible:outline-2 focus-visible:outline-accent"
-                >
-                  <img
-                    src={showPassword ? closePasswordIcon : openPasswordIcon}
-                    alt=""
-                    className="size-5 object-contain"
-                  />
-                </button>
+                {form.password.length > 0 && (
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md border-0 bg-transparent p-1 hover:bg-panel-soft focus-visible:outline-2 focus-visible:outline-accent"
+                  >
+                    <img
+                      src={showPassword ? closePasswordIcon : openPasswordIcon}
+                      alt=""
+                      className="size-5 object-contain"
+                    />
+                  </button>
+                )}
               </div>
             </div>
             <div className="-mt-1 mb-5 flex justify-end">
