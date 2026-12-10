@@ -349,7 +349,7 @@ export default function ChatSide({ user }) {
 
                 {isOwnMessage && !message.unsent && (
                   <div
-                    className="relative z-20 shrink-0"
+                    className="relative z-30 shrink-0"
                     onBlur={(event) => {
                       if (!event.currentTarget.contains(event.relatedTarget)) {
                         setOpenMessageMenuId(null);
@@ -366,9 +366,9 @@ export default function ChatSide({ user }) {
                       onKeyDown={(event) => {
                         if (event.key === "Escape") setOpenMessageMenuId(null);
                       }}
-                      className="grid size-7 place-items-center rounded-full border border-line bg-panel-soft text-ink shadow-sm hover:bg-panel hover:text-accent focus-visible:outline-2 focus-visible:outline-accent active:scale-95 dark:border-night-line dark:bg-night-raised dark:text-night-text dark:hover:bg-night-panel"
+                      className="grid size-9 place-items-center rounded-full border border-line bg-white text-slate-900 shadow-md hover:bg-violet-100 focus-visible:outline-2 focus-visible:outline-accent active:scale-95 dark:border-night-line dark:bg-white dark:text-slate-900"
                     >
-                      <img src={moreIcon} alt="" aria-hidden="true" className="size-4 object-contain" />
+                      <img src={moreIcon} alt="" aria-hidden="true" className="size-6 object-contain" />
                     </button>
                     {menuOpen && (
                       <div
