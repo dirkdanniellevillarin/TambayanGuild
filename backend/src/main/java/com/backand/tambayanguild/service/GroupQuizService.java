@@ -156,7 +156,7 @@ public class GroupQuizService {
         progress.requireMember(quiz.getGuild().getId(),userId);
         refreshScheduledStatus(quiz);
         if(!"ACTIVE".equals(quiz.getStatus()))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Quiz is not active");
-        var cards=flashcards.findByDeck_Id(quiz.getDeck().getId());
+        var cards=getShuffledCards(quiz);
         int questionIndex=quiz.getCurrentQuestionIndex();
         if(questionIndex>=cards.size()||!cards.get(questionIndex).getId().equals(questionId))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"The group has moved to another question");
         var result=results.findByGroupQuiz_IdAndUser_Id(quizId,userId).orElseGet(()->results.save(new com.backand.tambayanguild.entity.QuizResultEntity(quiz,progress.user(userId),cards.size())));
@@ -192,7 +192,7 @@ public class GroupQuizService {
         view.put("hostId",quiz.getCreatedBy().getId());
         if(quiz.getDeck()!=null){
             view.put("deckId",quiz.getDeck().getId());
-            view.put("questions",flashcards.findByDeck_Id(quiz.getDeck().getId()).stream().map(card->{
+            view.put("questions",getShuffledCards(quiz).stream().map(card->{
                 var question=new java.util.LinkedHashMap<String,Object>();
                 question.put("id",card.getId());
                 question.put("question",card.getQuestion());
@@ -210,6 +210,13 @@ public class GroupQuizService {
     private int getQuestionCount(GroupQuizEntity quiz) {
         if (quiz.getDeck() == null) return 1;
         return Math.max(1, flashcards.findByDeck_Id(quiz.getDeck().getId()).size());
+    }
+
+    private List<com.backand.tambayanguild.entity.FlashcardEntity> getShuffledCards(GroupQuizEntity quiz) {
+        var cards = new java.util.ArrayList<>(flashcards.findByDeck_Id(quiz.getDeck().getId()));
+        // Use the quiz ID as the seed so every participant sees the same shuffled order.
+        java.util.Collections.shuffle(cards, new java.util.Random(quiz.getId()));
+        return cards;
     }
 
     private void registerParticipant(GroupQuizEntity quiz,Long userId){
@@ -232,7 +239,7 @@ public class GroupQuizService {
     private void advanceQuestionIfReady(GroupQuizEntity quiz){
         if(!"ACTIVE".equals(quiz.getStatus()))return;
         var participantRows=results.findByGroupQuiz_IdOrderByScoreDesc(quiz.getId());
-        var cards=flashcards.findByDeck_Id(quiz.getDeck().getId());
+        var cards=getShuffledCards(quiz);
         if(quiz.getCurrentQuestionIndex()>=cards.size()){finishQuiz(quiz);return;}
         Long currentQuestionId=cards.get(quiz.getCurrentQuestionIndex()).getId();
         var activeParticipants=participantRows.stream().filter(row->row.getCompletedAt()==null).toList();
