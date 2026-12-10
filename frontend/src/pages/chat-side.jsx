@@ -324,9 +324,9 @@ export default function ChatSide({ user }) {
                 size="size-7"
               />
 
-              <div className={`relative max-w-[calc(100%-2.25rem)] ${isOwnMessage ? "group" : ""}`}>
+              <div className={`flex min-w-0 max-w-[calc(100%-2.25rem)] items-center gap-1 ${isOwnMessage ? "flex-row-reverse" : ""}`}>
                 <div
-                  className={`max-w-full rounded-xl px-3 py-2
+                  className={`min-w-0 max-w-full rounded-xl px-3 py-2
                     ${isOwnMessage
                       ? "bg-accent text-white"
                       : "bg-chat text-chat-text dark:bg-chat-night dark:text-chat-night-text"}`}
@@ -348,7 +348,7 @@ export default function ChatSide({ user }) {
 
                 {isOwnMessage && !message.unsent && (
                   <div
-                    className="absolute right-full top-1/2 z-20 mr-1 -translate-y-1/2 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                    className="relative z-20 shrink-0"
                     onBlur={(event) => {
                       if (!event.currentTarget.contains(event.relatedTarget)) {
                         setOpenMessageMenuId(null);
@@ -365,7 +365,7 @@ export default function ChatSide({ user }) {
                       onKeyDown={(event) => {
                         if (event.key === "Escape") setOpenMessageMenuId(null);
                       }}
-                      className="grid size-7 place-items-center rounded-full border-0 bg-panel text-muted shadow-sm hover:bg-panel-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-accent active:scale-95 dark:bg-night-raised dark:text-night-muted dark:hover:text-night-text"
+                      className="grid size-7 place-items-center rounded-full border border-line bg-panel text-muted shadow-sm hover:bg-panel-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-accent active:scale-95 dark:border-night-line dark:bg-night-raised dark:text-night-muted dark:hover:text-night-text"
                     >
                       <svg aria-hidden="true" viewBox="0 0 4 16" className="h-4 w-1 fill-current">
                         <circle cx="2" cy="2" r="1.5" />
@@ -377,7 +377,7 @@ export default function ChatSide({ user }) {
                       <div
                         role="menu"
                         aria-label="Message options"
-                        className="absolute right-full top-1/2 mr-1 -translate-y-1/2 whitespace-nowrap rounded-lg border border-line bg-panel p-1 shadow-lg dark:border-night-line dark:bg-night-raised"
+                        className="absolute bottom-full right-0 z-30 mb-1 whitespace-nowrap rounded-lg border border-line bg-panel p-1 shadow-lg dark:border-night-line dark:bg-night-raised"
                       >
                         <button
                           type="button"
