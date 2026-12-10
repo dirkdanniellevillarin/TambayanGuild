@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, apiPost, apiDelete } from "../services/api.js";
 import Avatar from "../components/Avatar.jsx";
+import moreIcon from "../assets/more.png";
 
 function mergeMessages(current, updates) {
   const byId = new Map(current.map((message) => [message.id, message]));
@@ -367,11 +368,7 @@ export default function ChatSide({ user }) {
                       }}
                       className="grid size-7 place-items-center rounded-full border border-line bg-panel-soft text-ink shadow-sm hover:bg-panel hover:text-accent focus-visible:outline-2 focus-visible:outline-accent active:scale-95 dark:border-night-line dark:bg-night-raised dark:text-night-text dark:hover:bg-night-panel"
                     >
-                      <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 fill-current">
-                        <circle cx="3" cy="8" r="1.5" />
-                        <circle cx="8" cy="8" r="1.5" />
-                        <circle cx="13" cy="8" r="1.5" />
-                      </svg>
+                      <img src={moreIcon} alt="" aria-hidden="true" className="size-4 object-contain" />
                     </button>
                     {menuOpen && (
                       <div
