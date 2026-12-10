@@ -23,6 +23,7 @@ export default function QuizPage({ user, onUserUpdate }) {
   const [result, setResult] = useState(null);
   const [viewingResults, setViewingResults] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [joiningQuizId, setJoiningQuizId] = useState(null);
   const [deletingQuizId, setDeletingQuizId] = useState(null);
   const [error, setError] = useState("");
   async function loadQuizzes(showLoading = true) {
@@ -36,7 +37,19 @@ export default function QuizPage({ user, onUserUpdate }) {
       ]);
       setQuizzes(quizRows || []);
       setGuilds(guildRows || []);
-      setDecks(deckRows || []);
+      const decksWithCardCounts = await Promise.all(
+        (deckRows || []).map(async (deck) => {
+          try {
+            const cards = await api(
+              `/api/flashcards/getFlashcardsByDeck/${deck.id}`,
+            );
+            return { ...deck, flashcardCount: cards.length };
+          } catch {
+            return { ...deck, flashcardCount: 0 };
+          }
+        }),
+      );
+      setDecks(decksWithCardCounts);
       if (!selectedGuild && guildRows?.length)
         setSelectedGuild(String(guildRows[0].id));
     } catch (error) {
@@ -63,18 +76,35 @@ export default function QuizPage({ user, onUserUpdate }) {
     };
   }, []);
   const availableGuildDecks = decks.filter(
+    (deck) => String(deck.guildId) === selectedGuild && deck.flashcardCount > 0,
+  );
+  const selectedGuildDecks = decks.filter(
     (deck) => String(deck.guildId) === selectedGuild,
   );
   useEffect(() => {
-    if (availableGuildDecks.length)
-      setForm((current) => ({
-        ...current,
-        deckId: current.deckId || String(availableGuildDecks[0].id),
-      }));
-  }, [availableGuildDecks]);
+    setForm((current) => {
+      if (!availableGuildDecks.length) {
+        return current.deckId ? { ...current, deckId: "" } : current;
+      }
+      const selectedDeckIsAvailable = availableGuildDecks.some(
+        (deck) => String(deck.id) === current.deckId,
+      );
+      return selectedDeckIsAvailable
+        ? current
+        : { ...current, deckId: String(availableGuildDecks[0].id) };
+    });
+  }, [selectedGuild, decks]);
   async function createQuiz(event) {
     event.preventDefault();
     setError("");
+    const earliestAllowedStart = Date.now() + 2 * 60 * 1000;
+    const scheduledStart = form.scheduledAt
+      ? new Date(form.scheduledAt).getTime()
+      : null;
+    if (scheduledStart !== null && scheduledStart < earliestAllowedStart) {
+      setError("Choose a start time at least 2 minutes from now.");
+      return;
+    }
     if (form.scheduledAt && !form.scheduledEndsAt) {
       setError("Choose an end date and time for the scheduled quiz.");
       return;
@@ -105,10 +135,16 @@ export default function QuizPage({ user, onUserUpdate }) {
       setForm((current) => ({ ...current, title: "" }));
       await loadQuizzes();
     } catch (error) {
-      setError(error.message);
+      setError(
+        error.status === 400 && error.message === "Bad Request"
+          ? "Quiz could not be created. Make sure the selected deck has at least one flashcard and the schedule is valid."
+          : error.message,
+      );
     }
   }
   async function openQuizSession(quiz) {
+    if (joiningQuizId === quiz.id) return;
+    setJoiningQuizId(quiz.id);
     setError("");
     setResult(null);
     setViewingResults(false);
@@ -117,6 +153,8 @@ export default function QuizPage({ user, onUserUpdate }) {
       setActive(await api(`/api/group-quizzes/${quiz.id}/session`));
     } catch (error) {
       setError(error.message);
+    } finally {
+      setJoiningQuizId(null);
     }
   }
   async function startQuiz(quiz) {
@@ -203,7 +241,7 @@ export default function QuizPage({ user, onUserUpdate }) {
       <Panel className="mb-5">
         <h3 className="mb-3 mt-0 text-sm font-bold">Create a quiz</h3>
 
-        {guilds.length && availableGuildDecks.length ? (
+        {guilds.length ? (
           <form
             onSubmit={createQuiz}
             className="grid gap-4 md:grid-cols-2"
@@ -244,18 +282,34 @@ export default function QuizPage({ user, onUserUpdate }) {
               <select
                 required
                 aria-label="Choose a deck"
+                disabled={!availableGuildDecks.length}
                 className="mt-1 h-11 w-full rounded-xl border border-line bg-panel px-3 text-sm text-ink outline-none focus:border-accent dark:border-night-line dark:bg-night-raised dark:text-night-text"
                 value={form.deckId}
                 onChange={(event) =>
                   setForm({ ...form, deckId: event.target.value })
                 }
               >
-                {availableGuildDecks.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.title}
+                {availableGuildDecks.length ? (
+                  availableGuildDecks.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.title}
+                    </option>
+                  ))
+                ) : (
+                  <option value="">
+                    {selectedGuildDecks.length
+                      ? "No decks with flashcards"
+                      : "No decks in this guild"}
                   </option>
-                ))}
+                )}
               </select>
+              {!availableGuildDecks.length && (
+                <span className="mt-1 block text-xs text-muted">
+                  {selectedGuildDecks.length
+                    ? "Add at least one flashcard to a deck in this guild."
+                    : "Choose a guild with a shared deck to create a quiz."}
+                </span>
+              )}
             </label>
             <label className="block text-xs font-medium text-muted">
               Time per question (seconds)
@@ -275,7 +329,7 @@ export default function QuizPage({ user, onUserUpdate }) {
               Start date and time (optional)
               <TextInput
                 type="datetime-local"
-                min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+                min={new Date(Date.now() + 2 * 60 * 1000 - new Date().getTimezoneOffset() * 60000)
                   .toISOString()
                   .slice(0, 16)}
                 value={form.scheduledAt}
@@ -294,7 +348,7 @@ export default function QuizPage({ user, onUserUpdate }) {
               <TextInput
                 type="datetime-local"
                 min={form.scheduledAt || new Date(
-                  Date.now() - new Date().getTimezoneOffset() * 60000,
+                  Date.now() + 2 * 60 * 1000 - new Date().getTimezoneOffset() * 60000,
                 ).toISOString().slice(0, 16)}
                 required={Boolean(form.scheduledAt)}
                 value={form.scheduledEndsAt}
@@ -309,15 +363,18 @@ export default function QuizPage({ user, onUserUpdate }) {
                 Scheduled quizzes open and close at these times. The time limit
                 applies separately to each question.
               </p>
-              <PrimaryButton type="submit" className="sm:min-w-40">
+              <PrimaryButton
+                type="submit"
+                disabled={!availableGuildDecks.length}
+                className="sm:min-w-40"
+              >
                 Create quiz
               </PrimaryButton>
             </div>
           </form>
         ) : (
           <p className="m-0 text-xs text-muted">
-            Create a guild and a shared deck with flashcards before hosting a
-            quiz.
+            Create or join a guild before hosting a quiz.
           </p>
         )}
       </Panel>
@@ -391,9 +448,10 @@ export default function QuizPage({ user, onUserUpdate }) {
                 ) : quiz.status === "ACTIVE" ? (
                   <button
                     onClick={() => openQuizSession(quiz)}
-                    className="rounded-[10px] bg-accent-soft px-4 py-2.5 text-xs font-semibold text-accent"
+                    disabled={joiningQuizId === quiz.id}
+                    className="rounded-[10px] bg-accent-soft px-4 py-2.5 text-xs font-semibold text-accent disabled:cursor-wait disabled:opacity-60"
                   >
-                    Join live quiz
+                    {joiningQuizId === quiz.id ? "Joining…" : "Join live quiz"}
                   </button>
                 ) : (
                   <span className="rounded-[10px] bg-panel-soft px-4 py-2.5 text-xs text-muted">
@@ -548,7 +606,8 @@ function QuizSession({
   useEffect(() => {
     if (quiz.status !== "ACTIVE" && !(quiz.status === "WAITING" && quiz.scheduledAt)) return;
     let isMounted = true;
-    const timer = window.setInterval(async () => {
+    let timer;
+    async function refreshSession() {
       try {
         const latest = await api(`/api/group-quizzes/${quiz.id}/session`);
         if (isMounted) {
@@ -558,10 +617,12 @@ function QuizSession({
           }
         }
       } catch {}
-    }, 1500);
+      if (isMounted) timer = window.setTimeout(refreshSession, 1500);
+    }
+    timer = window.setTimeout(refreshSession, 1500);
     return () => {
       isMounted = false;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
     };
   }, [quiz.id, quiz.status, quiz.scheduledAt, onSessionUpdate, onQuizFinished]);
 

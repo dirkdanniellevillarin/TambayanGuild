@@ -281,7 +281,7 @@ export default function ChatSide({ user }) {
               <time className="mt-1 block text-right text-xs opacity-70">
 
                 {message.sentAt
-                  ? new Date(message.sentAt).toLocaleTimeString([], {
+                  ? new Date(`${message.sentAt}Z`).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
                     })
