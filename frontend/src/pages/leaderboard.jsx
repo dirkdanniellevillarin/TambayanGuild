@@ -86,7 +86,7 @@ export default function LeaderboardPage({ user }) {
                 key={value}
                 type="button"
                 onClick={() => setScope(value)}
-                className={`rounded-[8px] px-4 py-1.5 text-xs ${scope === value ? "bg-white font-semibold text-accent shadow-sm dark:bg-night-raised dark:text-night-text" : "text-muted dark:text-night-muted"}`}
+                className={`rounded-[8px] px-4 py-1.5 text-xs ${scope === value ? "bg-white font-semibold text-accent shadow-sm dark:bg-night-raised dark:text-night-text" : "font-medium text-slate-700 hover:text-slate-950 dark:text-night-muted dark:hover:text-night-text"}`}
               >
                 {label}
               </button>
@@ -99,7 +99,7 @@ export default function LeaderboardPage({ user }) {
                 type="button"
                 aria-pressed={period === value}
                 onClick={() => setPeriod(value)}
-                className={`rounded-[8px] px-3 py-1.5 text-xs ${period === value ? "bg-white font-semibold text-accent shadow-sm dark:bg-night-raised dark:text-night-text" : "text-muted dark:text-night-muted"}`}
+                className={`rounded-[8px] px-3 py-1.5 text-xs ${period === value ? "bg-white font-semibold text-accent shadow-sm dark:bg-night-raised dark:text-night-text" : "font-medium text-slate-700 hover:text-slate-950 dark:text-night-muted dark:hover:text-night-text"}`}
               >
                 {label}
               </button>
