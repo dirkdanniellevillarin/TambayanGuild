@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { api, apiPost } from "../services/api.js";
+import { api, apiPost, apiDelete } from "../services/api.js";
 import Avatar from "../components/Avatar.jsx";
+
+function mergeMessages(current, updates) {
+  const byId = new Map(current.map((message) => [message.id, message]));
+  updates.forEach((message) => byId.set(message.id, message));
+  return [...byId.values()].sort((a, b) => a.id - b.id);
+}
+
 export default function ChatSide({ user }) {
   const [guilds, setGuilds] = useState([]);
   const [guildMembers, setGuildMembers] = useState([]);
@@ -8,6 +15,7 @@ export default function ChatSide({ user }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
+  const [unsendingId, setUnsendingId] = useState(null);
   const [hasOlderMessages, setHasOlderMessages] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -141,17 +149,7 @@ export default function ChatSide({ user }) {
               messageBox.current.scrollTop -
               messageBox.current.clientHeight <
               80;
-          setMessages((current) => {
-            const shownMessageIds = new Set(
-              current.map((message) => message.id),
-            );
-            return [
-              ...current,
-              ...result.messages.filter(
-                (message) => !shownMessageIds.has(message.id),
-              ),
-            ];
-          });
+          setMessages((current) => mergeMessages(current, result.messages));
           if (shouldScrollDown)
             requestAnimationFrame(() =>
               latestMessage.current?.scrollIntoView({ behavior: "smooth" }),
@@ -224,6 +222,21 @@ export default function ChatSide({ user }) {
       setError("");
     } catch (error) {
       setError(error.message);
+    }
+  }
+  async function unsendMessage(message) {
+    if (unsendingId || message.unsent) return;
+    setUnsendingId(message.id);
+    try {
+      await apiDelete(`/api/guilds/${guildId}/chat/${message.id}`);
+      setMessages((current) => current.map((row) => row.id === message.id
+        ? { ...row, content: "This message was unsent.", unsent: true }
+        : row));
+      setError("");
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setUnsendingId(null);
     }
   }
   return (
@@ -314,8 +327,8 @@ export default function ChatSide({ user }) {
                   : "bg-chat text-chat-text dark:bg-chat-night dark:text-chat-night-text"}`}
             >
               <b className="block text-xs">{message.username}</b>
-              <p className="m-0 whitespace-pre-wrap break-words text-xs">
-                {message.content}
+              <p className={`m-0 whitespace-pre-wrap break-words text-xs ${message.unsent ? "italic opacity-75" : ""}`}>
+                {message.unsent ? "This message was unsent." : message.content}
               </p>
               <time className="mt-1 block text-right text-xs opacity-70">
 
@@ -327,6 +340,17 @@ export default function ChatSide({ user }) {
                     })
                   : ""}
               </time>
+              {message.userId === user.id && !message.unsent && (
+                <button
+                  type="button"
+                  onClick={() => unsendMessage(message)}
+                  disabled={unsendingId === message.id}
+                  className="mt-1 ml-auto block border-0 bg-transparent p-0 text-[10px] text-white/75 underline hover:text-white focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 active:opacity-60 disabled:opacity-50"
+                  aria-label="Unsend message"
+                >
+                  {unsendingId === message.id ? "Unsending…" : "Unsend"}
+                </button>
+              )}
             </div>
           </div>
         ))}
