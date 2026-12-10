@@ -74,6 +74,7 @@ export default function RewardsPage({ user, onUserUpdate }) {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => {
             const alreadyOwned = ownedRewardCodes.has(item.code);
+            const isBoost = item.category === "BOOST";
             const isEquipped = item.category === "AVATAR"
               ? profile.equippedAvatarCode === item.code
               : profile.equippedThemeCode === item.code;
@@ -92,7 +93,9 @@ export default function RewardsPage({ user, onUserUpdate }) {
                     {item.price} coins
                   </b>
 
-                  {alreadyOwned ? (
+                  {alreadyOwned && isBoost ? (
+                    <PrimaryButton disabled>Active</PrimaryButton>
+                  ) : alreadyOwned ? (
                     <PrimaryButton disabled={isEquipped} onClick={() => equipReward(item.code)}>
                       {isEquipped ? "Equipped" : "Equip"}
                     </PrimaryButton>
