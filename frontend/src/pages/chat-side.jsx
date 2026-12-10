@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { api, apiPost, apiDelete } from "../services/api.js";
+import { api, apiPost } from "../services/api.js";
 import Avatar from "../components/Avatar.jsx";
-import moreIcon from "../assets/more.png";
 
 function mergeMessages(current, updates) {
   const byId = new Map(current.map((message) => [message.id, message]));
@@ -16,8 +15,6 @@ export default function ChatSide({ user }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
-  const [unsendingId, setUnsendingId] = useState(null);
-  const [openMessageMenuId, setOpenMessageMenuId] = useState(null);
   const [hasOlderMessages, setHasOlderMessages] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -226,22 +223,6 @@ export default function ChatSide({ user }) {
       setError(error.message);
     }
   }
-  async function unsendMessage(message) {
-    if (unsendingId || message.unsent) return;
-    setUnsendingId(message.id);
-    try {
-      await apiDelete(`/api/guilds/${guildId}/chat/${message.id}`);
-      setMessages((current) => current.map((row) => row.id === message.id
-        ? { ...row, content: "This message was unsent.", unsent: true }
-        : row));
-      setOpenMessageMenuId(null);
-      setError("");
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setUnsendingId(null);
-    }
-  }
   return (
     <aside
       className={`flex min-h-[340px] flex-col rounded-2xl border border-line
@@ -305,8 +286,7 @@ export default function ChatSide({ user }) {
           </p>
         )}
         {messages.map((message) => {
-          const isOwnMessage = message.ownMessage ?? (String(message.userId) === String(user.id));
-          const menuOpen = openMessageMenuId === message.id;
+          const isOwnMessage = String(message.userId) === String(user.id);
           return (
             <div
               key={message.id}
@@ -325,7 +305,7 @@ export default function ChatSide({ user }) {
                 size="size-7"
               />
 
-              <div className={`flex min-w-0 max-w-[calc(100%-2.25rem)] items-center gap-1 ${isOwnMessage ? "flex-row-reverse" : ""}`}>
+              <div className="min-w-0 max-w-[calc(100%-2.25rem)]">
                 <div
                   className={`min-w-0 max-w-full rounded-xl px-3 py-2
                     ${isOwnMessage
@@ -333,8 +313,8 @@ export default function ChatSide({ user }) {
                       : "bg-chat text-chat-text dark:bg-chat-night dark:text-chat-night-text"}`}
                 >
                   <b className="block text-xs">{message.username}</b>
-                  <p className={`m-0 whitespace-pre-wrap break-words text-xs ${message.unsent ? "italic opacity-75" : ""}`}>
-                    {message.unsent ? "This message was unsent." : message.content}
+                  <p className="m-0 whitespace-pre-wrap break-words text-xs">
+                    {message.content}
                   </p>
                   <time className="mt-1 block text-right text-xs opacity-70">
                     {message.sentAt
@@ -347,48 +327,6 @@ export default function ChatSide({ user }) {
                   </time>
                 </div>
 
-                {isOwnMessage && !message.unsent && (
-                  <div
-                    className="relative z-30 shrink-0"
-                    onBlur={(event) => {
-                      if (!event.currentTarget.contains(event.relatedTarget)) {
-                        setOpenMessageMenuId(null);
-                      }
-                    }}
-                  >
-                    <button
-                      type="button"
-                      aria-label="Message options"
-                      aria-haspopup="menu"
-                      aria-expanded={menuOpen}
-                      title="Message options"
-                      onClick={() => setOpenMessageMenuId(menuOpen ? null : message.id)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Escape") setOpenMessageMenuId(null);
-                      }}
-                      className="grid size-9 place-items-center rounded-full border border-line bg-white text-slate-900 shadow-md hover:bg-violet-100 focus-visible:outline-2 focus-visible:outline-accent active:scale-95 dark:border-night-line dark:bg-white dark:text-slate-900"
-                    >
-                      <img src={moreIcon} alt="" aria-hidden="true" className="size-6 object-contain" />
-                    </button>
-                    {menuOpen && (
-                      <div
-                        role="menu"
-                        aria-label="Message options"
-                        className="absolute bottom-full right-0 z-30 mb-1 whitespace-nowrap rounded-lg border border-line bg-panel p-1 shadow-lg dark:border-night-line dark:bg-night-raised"
-                      >
-                        <button
-                          type="button"
-                          role="menuitem"
-                          disabled={unsendingId === message.id}
-                          onClick={() => unsendMessage(message)}
-                          className="rounded-md border-0 bg-transparent px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-accent active:opacity-70 disabled:opacity-50 dark:text-rose-300 dark:hover:bg-rose-950/30"
-                        >
-                          {unsendingId === message.id ? "Unsending…" : "Unsend message"}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
             </div>
           );
