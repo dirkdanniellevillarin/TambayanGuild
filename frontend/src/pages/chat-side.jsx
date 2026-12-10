@@ -16,6 +16,7 @@ export default function ChatSide({ user }) {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [unsendingId, setUnsendingId] = useState(null);
+  const [openMessageMenuId, setOpenMessageMenuId] = useState(null);
   const [hasOlderMessages, setHasOlderMessages] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -232,6 +233,7 @@ export default function ChatSide({ user }) {
       setMessages((current) => current.map((row) => row.id === message.id
         ? { ...row, content: "This message was unsent.", unsent: true }
         : row));
+      setOpenMessageMenuId(null);
       setError("");
     } catch (requestError) {
       setError(requestError.message);
@@ -301,59 +303,99 @@ export default function ChatSide({ user }) {
             No messages yet. Say hello!
           </p>
         )}
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className={`flex gap-2 ${message.userId === user.id ? "flex-row-reverse" : ""}`}
-          >
-
-            <Avatar
-              name={message.username}
-              imageUrl={
-                message.avatarUrl ||
-                (String(message.userId) === String(user.id)
-                  ? user.avatarUrl || ""
-                  : guildMembers.find(
-                      (member) => String(member.userId) === String(message.userId),
-                    )?.avatarUrl || "")
-              }
-              size="size-7"
-            />
-
+        {messages.map((message) => {
+          const isOwnMessage = String(message.userId) === String(user.id);
+          const menuOpen = openMessageMenuId === message.id;
+          return (
             <div
-              className={`max-w-[85%] rounded-xl px-3 py-2
-                ${message.userId === user.id
-                  ? "bg-accent text-white"
-                  : "bg-chat text-chat-text dark:bg-chat-night dark:text-chat-night-text"}`}
+              key={message.id}
+              className={`flex items-center gap-2 ${isOwnMessage ? "flex-row-reverse" : ""}`}
             >
-              <b className="block text-xs">{message.username}</b>
-              <p className={`m-0 whitespace-pre-wrap break-words text-xs ${message.unsent ? "italic opacity-75" : ""}`}>
-                {message.unsent ? "This message was unsent." : message.content}
-              </p>
-              <time className="mt-1 block text-right text-xs opacity-70">
+              <Avatar
+                name={message.username}
+                imageUrl={
+                  message.avatarUrl ||
+                  (isOwnMessage
+                    ? user.avatarUrl || ""
+                    : guildMembers.find(
+                        (member) => String(member.userId) === String(message.userId),
+                      )?.avatarUrl || "")
+                }
+                size="size-7"
+              />
 
-                {message.sentAt
-                  ? new Date(`${message.sentAt}Z`).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      timeZone: "Asia/Manila",
-                    })
-                  : ""}
-              </time>
-              {message.userId === user.id && !message.unsent && (
-                <button
-                  type="button"
-                  onClick={() => unsendMessage(message)}
-                  disabled={unsendingId === message.id}
-                  className="mt-1 ml-auto block border-0 bg-transparent p-0 text-[10px] text-white/75 underline hover:text-white focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 active:opacity-60 disabled:opacity-50"
-                  aria-label="Unsend message"
+              <div className={`relative max-w-[calc(100%-2.25rem)] ${isOwnMessage ? "group" : ""}`}>
+                <div
+                  className={`max-w-full rounded-xl px-3 py-2
+                    ${isOwnMessage
+                      ? "bg-accent text-white"
+                      : "bg-chat text-chat-text dark:bg-chat-night dark:text-chat-night-text"}`}
                 >
-                  {unsendingId === message.id ? "Unsending…" : "Unsend"}
-                </button>
-              )}
+                  <b className="block text-xs">{message.username}</b>
+                  <p className={`m-0 whitespace-pre-wrap break-words text-xs ${message.unsent ? "italic opacity-75" : ""}`}>
+                    {message.unsent ? "This message was unsent." : message.content}
+                  </p>
+                  <time className="mt-1 block text-right text-xs opacity-70">
+                    {message.sentAt
+                      ? new Date(`${message.sentAt}Z`).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          timeZone: "Asia/Manila",
+                        })
+                      : ""}
+                  </time>
+                </div>
+
+                {isOwnMessage && !message.unsent && (
+                  <div
+                    className="absolute right-full top-1/2 z-20 mr-1 -translate-y-1/2 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) {
+                        setOpenMessageMenuId(null);
+                      }
+                    }}
+                  >
+                    <button
+                      type="button"
+                      aria-label="Message options"
+                      aria-haspopup="menu"
+                      aria-expanded={menuOpen}
+                      title="Message options"
+                      onClick={() => setOpenMessageMenuId(menuOpen ? null : message.id)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") setOpenMessageMenuId(null);
+                      }}
+                      className="grid size-7 place-items-center rounded-full border-0 bg-panel text-muted shadow-sm hover:bg-panel-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-accent active:scale-95 dark:bg-night-raised dark:text-night-muted dark:hover:text-night-text"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 4 16" className="h-4 w-1 fill-current">
+                        <circle cx="2" cy="2" r="1.5" />
+                        <circle cx="2" cy="8" r="1.5" />
+                        <circle cx="2" cy="14" r="1.5" />
+                      </svg>
+                    </button>
+                    {menuOpen && (
+                      <div
+                        role="menu"
+                        aria-label="Message options"
+                        className="absolute right-full top-1/2 mr-1 -translate-y-1/2 whitespace-nowrap rounded-lg border border-line bg-panel p-1 shadow-lg dark:border-night-line dark:bg-night-raised"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={unsendingId === message.id}
+                          onClick={() => unsendMessage(message)}
+                          className="rounded-md border-0 bg-transparent px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-accent active:opacity-70 disabled:opacity-50 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                        >
+                          {unsendingId === message.id ? "Unsending…" : "Unsend message"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         <div ref={latestMessage} />
       </div>
       <form
