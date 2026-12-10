@@ -6,6 +6,7 @@ import PrimaryButton from "../components/PrimaryButton.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
 import rewardsImage from "../assets/rewards.png";
+import useAutoRefresh from "../hooks/useAutoRefresh.js";
 export default function RewardsPage({ user, onUserUpdate }) {
   const [items, setItems] = useState([]);
   const [owned, setOwned] = useState([]);
@@ -24,6 +25,7 @@ export default function RewardsPage({ user, onUserUpdate }) {
     setProfile(me);
     onUserUpdate?.(me);
   }
+  useAutoRefresh(() => loadRewards().catch(() => {}), 10000);
   useEffect(() => {
     loadRewards()
       .catch((error) => setError(error.message))

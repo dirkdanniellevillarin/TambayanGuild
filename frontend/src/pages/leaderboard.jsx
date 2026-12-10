@@ -5,6 +5,7 @@ import PageHeading from "../components/PageHeading.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
 import Avatar from "../components/Avatar.jsx";
+import useAutoRefresh from "../hooks/useAutoRefresh.js";
 
 export default function LeaderboardPage({ user }) {
   const [guilds, setGuilds] = useState([]);
@@ -15,6 +16,19 @@ export default function LeaderboardPage({ user }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  async function refreshRows() {
+    if (scope === "Guild" && !guildId) return;
+    const path = scope === "Global"
+      ? `/api/leaderboards/global?period=${period}`
+      : `/api/leaderboards/guilds/${guildId}?period=${period}`;
+    try {
+      setRows((await api(path)) || []);
+      setError("");
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  useAutoRefresh(refreshRows, 10000);
   useEffect(() => {
     api("/api/guilds")
       .then((result) => {

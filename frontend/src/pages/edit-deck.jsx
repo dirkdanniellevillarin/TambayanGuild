@@ -6,15 +6,16 @@ import PageHeading from "../components/PageHeading.jsx";
 import PrimaryButton from "../components/PrimaryButton.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
+import useAutoRefresh from "../hooks/useAutoRefresh.js";
 export default function EditDeckPage({ deck, onBack }) {
   const [cards, setCards] = useState([]);
   const [form, setForm] = useState({ question: "", answer: "" });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  async function loadCards() {
+  async function loadCards(showLoading = true) {
     if (!deck?.id) return;
-    setLoading(true);
+    if (showLoading) setLoading(true);
     setError("");
     try {
       setCards(
@@ -23,12 +24,13 @@ export default function EditDeckPage({ deck, onBack }) {
     } catch (error) {
       setError(error.message);
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }
   useEffect(() => {
     loadCards();
   }, [deck?.id]);
+  useAutoRefresh(() => loadCards(false), 10000);
   async function addCard(event) {
     event.preventDefault();
     setError("");

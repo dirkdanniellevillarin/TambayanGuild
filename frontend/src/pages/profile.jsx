@@ -8,6 +8,7 @@ import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
 import Avatar from "../components/Avatar.jsx";
 import Stat from "../components/Stat.jsx";
+import useAutoRefresh from "../hooks/useAutoRefresh.js";
 
 export default function ProfilePage({ user, onUserUpdate }) {
   const [profile, setProfile] = useState(user);
@@ -18,6 +19,24 @@ export default function ProfilePage({ user, onUserUpdate }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+
+  useAutoRefresh(async () => {
+    try {
+      const [me, badgeRows] = await Promise.all([
+        api("/api/session"),
+        api("/api/session/badges"),
+      ]);
+      setProfile(me);
+      setBadges(badgeRows || []);
+      onUserUpdate?.(me);
+      if (!avatarFile && name === profile.username) {
+        setName(me.username || "");
+        setAvatarPreview(me.avatarUrl || "");
+      }
+    } catch {
+      // Keep the last saved profile visible if the server is briefly unavailable.
+    }
+  }, 10000);
 
   useEffect(() => {
     Promise.all([api("/api/session"), api("/api/session/badges")])

@@ -7,6 +7,7 @@ import Loading from "../components/Loading.jsx";
 import Meter from "../components/Meter.jsx";
 import goalIcon from "../assets/goal.png";
 import doneIcon from "../assets/done.png";
+import useAutoRefresh from "../hooks/useAutoRefresh.js";
 
 const FOCUS_SECONDS = 25 * 60;
 const BREAK_SECONDS = 5 * 60;
@@ -65,6 +66,8 @@ export default function QuestsPage({ user }) {
   const [studySeconds, setStudySeconds] = useState(() => readNumber(partialKey) % 60);
   const [pendingMinutes, setPendingMinutes] = useState(() => queueSize(readStudyQueue(queueKey)));
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+
+  useAutoRefresh(() => api("/api/session/quests").then((rows) => setQuests(rows || [])).catch(() => {}), 10000);
 
   useEffect(() => {
     let active = true;

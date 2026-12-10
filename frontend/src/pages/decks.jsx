@@ -7,20 +7,20 @@ import PrimaryButton from "../components/PrimaryButton.jsx";
 import TextInput from "../components/TextInput.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
+import useAutoRefresh from "../hooks/useAutoRefresh.js";
 export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
   const [decks, setDecks] = useState([]);
   const [guilds, setGuilds] = useState([]);
   const [guildId, setGuildId] = useState("");
   const [cardCounts, setCounts] = useState({});
-  const [leaderGuildIds, setLeaderGuildIds] = useState([]);
   const [form, setForm] = useState({ title: "", subject: "", description: "" });
   const [showCreate, setShowCreate] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
-  async function loadDecks() {
-    setLoading(true);
+  async function loadDecks(showLoading = true) {
+    if (showLoading) setLoading(true);
     setError("");
     try {
       const [deckRows, guildRows] = await Promise.all([
@@ -29,25 +29,6 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
       ]);
       setDecks(deckRows || []);
       setGuilds(guildRows || []);
-      const leaderGuilds = await Promise.all(
-        (guildRows || []).map(async (guild) => {
-          try {
-            const members = await api(
-              `/api/guild-members/getMembersByGuild/${guild.id}`,
-            );
-            return members.some(
-              (member) =>
-                String(member.userId) === String(user.id) &&
-                member.role === "LEADER",
-            )
-              ? String(guild.id)
-              : null;
-          } catch {
-            return null;
-          }
-        }),
-      );
-      setLeaderGuildIds(leaderGuilds.filter(Boolean));
       if (!guildId && guildRows?.length) setGuildId(String(guildRows[0].id));
       const deckCardCounts = await Promise.all(
         (deckRows || []).map(async (deck) => {
@@ -65,9 +46,10 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
     } catch (error) {
       setError(error.message);
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }
+  useAutoRefresh(() => loadDecks(false), 10000);
   useEffect(() => {
     const firstLoad = window.setTimeout(() => loadDecks(), 0);
     function updateConnection() {
@@ -231,10 +213,6 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
               key={deck.id}
               deck={deck}
               count={cardCounts[deck.id] || 0}
-              canDelete={
-                String(deck.createdById) === String(user.id) ||
-                leaderGuildIds.includes(String(deck.guildId))
-              }
               onDelete={() => deleteDeck(deck)}
               onEdit={() => onEditDeck(deck)}
               onQuiz={() => onStartQuiz(deck)}

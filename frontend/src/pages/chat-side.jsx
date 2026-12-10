@@ -17,6 +17,7 @@ export default function ChatSide({ user }) {
     const chatRequest = new AbortController();
     let isMounted = true;
     async function loadGuilds(selectedId = "") {
+      if (document.visibilityState === "hidden") return;
       try {
         const rows = await api("/api/guilds", {
           signal: chatRequest.signal,
@@ -39,12 +40,25 @@ export default function ChatSide({ user }) {
     function handleGuildJoined(event) {
       loadGuilds(event.detail?.guildId || "");
     }
+    const refreshTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") loadGuilds();
+    }, 10000);
+    const refreshOnFocus = () => {
+      if (document.visibilityState === "visible") loadGuilds();
+    };
     loadGuilds();
     window.addEventListener("app:guild-joined", handleGuildJoined);
+    window.addEventListener("focus", refreshOnFocus);
+    window.addEventListener("online", refreshOnFocus);
+    document.addEventListener("visibilitychange", refreshOnFocus);
     return () => {
       isMounted = false;
       chatRequest.abort();
+      window.clearInterval(refreshTimer);
       window.removeEventListener("app:guild-joined", handleGuildJoined);
+      window.removeEventListener("focus", refreshOnFocus);
+      window.removeEventListener("online", refreshOnFocus);
+      document.removeEventListener("visibilitychange", refreshOnFocus);
     };
   }, []);
   useEffect(() => {
@@ -53,15 +67,26 @@ export default function ChatSide({ user }) {
       return;
     }
     let isMounted = true;
-    api(`/api/guild-members/getMembersByGuild/${guildId}`)
-      .then((members) => {
+    async function loadMembers() {
+      if (document.visibilityState === "hidden") return;
+      try {
+        const members = await api(`/api/guild-members/getMembersByGuild/${guildId}`);
         if (isMounted) setGuildMembers(members || []);
-      })
-      .catch((error) => {
+      } catch (error) {
         if (isMounted) setError(error.message);
-      });
+      }
+    }
+    const refreshTimer = window.setInterval(loadMembers, 5000);
+    window.addEventListener("focus", loadMembers);
+    window.addEventListener("online", loadMembers);
+    document.addEventListener("visibilitychange", loadMembers);
+    loadMembers();
     return () => {
       isMounted = false;
+      window.clearInterval(refreshTimer);
+      window.removeEventListener("focus", loadMembers);
+      window.removeEventListener("online", loadMembers);
+      document.removeEventListener("visibilitychange", loadMembers);
     };
   }, [guildId]);
   useEffect(() => {
@@ -73,6 +98,7 @@ export default function ChatSide({ user }) {
     let timer;
     const chatRequest = new AbortController();
     async function loadRecentMessages() {
+      window.clearTimeout(timer);
       setLoadingHistory(true);
       try {
         const result = await api(`/api/guilds/${guildId}/chat?limit=15`, {
@@ -96,6 +122,10 @@ export default function ChatSide({ user }) {
     }
     async function checkNewMessages() {
       if (!isMounted) return;
+      if (document.visibilityState === "hidden") {
+        timer = window.setTimeout(checkNewMessages, 5000);
+        return;
+      }
       const newestMessageId = currentMessages.current.length
         ? currentMessages.current[currentMessages.current.length - 1].id
         : 0;
@@ -135,11 +165,20 @@ export default function ChatSide({ user }) {
         }
       }
     }
+    function refreshOnFocus() {
+      if (document.visibilityState === "visible") loadRecentMessages();
+    }
     loadRecentMessages();
+    window.addEventListener("focus", refreshOnFocus);
+    window.addEventListener("online", refreshOnFocus);
+    document.addEventListener("visibilitychange", refreshOnFocus);
     return () => {
       isMounted = false;
       chatRequest.abort();
       window.clearTimeout(timer);
+      window.removeEventListener("focus", refreshOnFocus);
+      window.removeEventListener("online", refreshOnFocus);
+      document.removeEventListener("visibilitychange", refreshOnFocus);
     };
   }, [guildId]);
   const currentMessages = useRef(messages);

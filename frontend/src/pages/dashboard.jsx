@@ -8,6 +8,7 @@ import Meter from "../components/Meter.jsx";
 import brightnessIcon from "../assets/brightness-and-contrast.png";
 import goalIcon from "../assets/goal.png";
 import doneIcon from "../assets/done.png";
+import useAutoRefresh from "../hooks/useAutoRefresh.js";
 
 export default function DashboardPage({ user, onNavigate, darkMode, onToggleDarkMode }) {
   const [data, setData] = useState(null);
@@ -59,6 +60,32 @@ export default function DashboardPage({ user, onNavigate, darkMode, onToggleDark
       controller.abort();
     };
   }, []);
+
+  useAutoRefresh(async () => {
+    try {
+      const [dashboard, guilds, decks, quizzes] = await Promise.all([
+        api("/api/session/dashboard"),
+        api("/api/guilds"),
+        api("/api/decks/getAllDecks"),
+        api("/api/group-quizzes/getAllGroupQuizzes"),
+      ]);
+      const cardCounts = await Promise.all(
+        (decks || []).map((deck) =>
+          api(`/api/flashcards/getFlashcardsByDeck/${deck.id}`)
+            .then((cards) => cards.length)
+            .catch(() => 0),
+        ),
+      );
+      setData({
+        dashboard,
+        guilds: guilds || [],
+        quizzes: quizzes || [],
+        studied: cardCounts.reduce((sum, count) => sum + count, 0),
+      });
+    } catch {
+      // Keep the last successful dashboard visible during brief network errors.
+    }
+  }, 10000);
 
   if (!data && !error) return <Loading label="Loading your dashboard…" />;
   if (!data) return <ErrorBanner error={error} />;

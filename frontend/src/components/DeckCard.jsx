@@ -1,6 +1,6 @@
 import Panel from "./Panel.jsx";
 
-export default function DeckCard({ deck, count, canDelete, onDelete, onEdit, onQuiz }) {
+export default function DeckCard({ deck, count, onDelete, onEdit, onQuiz }) {
   return (
     <Panel className="p-5">
       <div className="mb-4 flex items-start gap-3">
@@ -26,7 +26,7 @@ export default function DeckCard({ deck, count, canDelete, onDelete, onEdit, onQ
       <div className="mb-4 h-2 overflow-hidden rounded-full bg-accent-soft">
         <div className="h-full rounded-full bg-success" style={{ width: count ? "100%" : "0%" }} />
       </div>
-      <div className={`grid gap-2 ${canDelete ? "grid-cols-3" : "grid-cols-2"}`}>
+      <div className="grid grid-cols-3 gap-2">
         <button
           type="button"
           onClick={onEdit}
@@ -42,15 +42,13 @@ export default function DeckCard({ deck, count, canDelete, onDelete, onEdit, onQ
         >
           Create quiz
         </button>
-        {canDelete && (
-          <button
-            type="button"
-            onClick={onDelete}
-            className="rounded-xl border border-rose-300 bg-transparent px-3 py-2.5 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50 dark:border-rose-900 dark:hover:bg-rose-950/40"
-          >
-            Delete
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onDelete}
+          className="rounded-xl border border-rose-300 bg-transparent px-3 py-2.5 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 active:bg-rose-100 dark:border-rose-900 dark:hover:bg-rose-950/40 dark:active:bg-rose-950"
+        >
+          Delete
+        </button>
       </div>
     </Panel>
   );

@@ -6,6 +6,7 @@ import PrimaryButton from "../components/PrimaryButton.jsx";
 import TextInput from "../components/TextInput.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
+import useAutoRefresh from "../hooks/useAutoRefresh.js";
 export default function QuizPage({ user, onUserUpdate }) {
   const [quizzes, setQuizzes] = useState([]);
   const [guilds, setGuilds] = useState([]);
@@ -60,21 +61,8 @@ export default function QuizPage({ user, onUserUpdate }) {
   }
   useEffect(() => {
     loadQuizzes();
-    let isMounted = true;
-    const refreshTimer = window.setInterval(() => {
-      api("/api/group-quizzes/getAllGroupQuizzes")
-        .then((quizRows) => {
-          if (isMounted) setQuizzes(quizRows || []);
-        })
-        .catch((error) => {
-          if (isMounted) setError(error.message);
-        });
-    }, 5000);
-    return () => {
-      isMounted = false;
-      window.clearInterval(refreshTimer);
-    };
   }, []);
+  useAutoRefresh(() => loadQuizzes(false), 10000);
   const availableGuildDecks = decks.filter(
     (deck) => String(deck.guildId) === selectedGuild && deck.flashcardCount > 0,
   );

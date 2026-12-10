@@ -7,6 +7,7 @@ import TextInput from "../components/TextInput.jsx";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import Loading from "../components/Loading.jsx";
 import Avatar from "../components/Avatar.jsx";
+import useAutoRefresh from "../hooks/useAutoRefresh.js";
 export default function GuildsPage({ user }) {
   const [guilds, setGuilds] = useState([]);
   const [availableGuilds, setAvailableGuilds] = useState([]);
@@ -23,8 +24,8 @@ export default function GuildsPage({ user }) {
   const [visibilityBusyGuildId, setVisibilityBusyGuildId] = useState(null);
   const [inviteCode, setInviteCode] = useState("");
   const [form, setForm] = useState({ name: "", description: "" });
-  async function loadGuilds(chooseFirst = false) {
-    setLoading(true);
+  async function loadGuilds(chooseFirst = false, showLoading = true) {
+    if (showLoading) setLoading(true);
     setError("");
     setDiscoverError("");
     try {
@@ -46,12 +47,13 @@ export default function GuildsPage({ user }) {
     } catch (error) {
       setError(error.message);
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }
   useEffect(() => {
     loadGuilds(true);
   }, []);
+  useAutoRefresh(() => loadGuilds(false, false), 10000);
   useEffect(() => {
     if (!selectedGuildId) {
       setMembers([]);
