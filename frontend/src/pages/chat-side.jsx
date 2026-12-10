@@ -284,6 +284,7 @@ export default function ChatSide({ user }) {
                   ? new Date(`${message.sentAt}Z`).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
+                      timeZone: "Asia/Manila",
                     })
                   : ""}
               </time>

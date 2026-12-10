@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, apiPost } from "../services/api.js";
+import { api, apiDelete, apiPost } from "../services/api.js";
 import Panel from "../components/Panel.jsx";
 import DeckCard from "../components/DeckCard.jsx";
 import PageHeading from "../components/PageHeading.jsx";
@@ -12,6 +12,7 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
   const [guilds, setGuilds] = useState([]);
   const [guildId, setGuildId] = useState("");
   const [cardCounts, setCounts] = useState({});
+  const [leaderGuildIds, setLeaderGuildIds] = useState([]);
   const [form, setForm] = useState({ title: "", subject: "", description: "" });
   const [showCreate, setShowCreate] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -28,6 +29,25 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
       ]);
       setDecks(deckRows || []);
       setGuilds(guildRows || []);
+      const leaderGuilds = await Promise.all(
+        (guildRows || []).map(async (guild) => {
+          try {
+            const members = await api(
+              `/api/guild-members/getMembersByGuild/${guild.id}`,
+            );
+            return members.some(
+              (member) =>
+                String(member.userId) === String(user.id) &&
+                member.role === "LEADER",
+            )
+              ? String(guild.id)
+              : null;
+          } catch {
+            return null;
+          }
+        }),
+      );
+      setLeaderGuildIds(leaderGuilds.filter(Boolean));
       if (!guildId && guildRows?.length) setGuildId(String(guildRows[0].id));
       const deckCardCounts = await Promise.all(
         (deckRows || []).map(async (deck) => {
@@ -80,6 +100,26 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
       setForm({ title: "", subject: "", description: "" });
       setShowCreate(false);
       setNotice("Deck created.");
+      await loadDecks();
+    } catch (error) {
+      setError(error.message);
+    }
+  }
+
+  async function deleteDeck(deck) {
+    const cardCount = cardCounts[deck.id] || 0;
+    if (
+      !window.confirm(
+        `Delete "${deck.title}"? This also deletes its ${cardCount} flashcards and any quizzes and results that use this deck.`,
+      )
+    ) {
+      return;
+    }
+    setError("");
+    setNotice("");
+    try {
+      await apiDelete(`/api/decks/deleteDeck/${deck.id}`);
+      setNotice(`"${deck.title}" was deleted.`);
       await loadDecks();
     } catch (error) {
       setError(error.message);
@@ -191,6 +231,11 @@ export default function DecksPage({ user, onEditDeck, onStartQuiz }) {
               key={deck.id}
               deck={deck}
               count={cardCounts[deck.id] || 0}
+              canDelete={
+                String(deck.createdById) === String(user.id) ||
+                leaderGuildIds.includes(String(deck.guildId))
+              }
+              onDelete={() => deleteDeck(deck)}
               onEdit={() => onEditDeck(deck)}
               onQuiz={() => onStartQuiz(deck)}
             />

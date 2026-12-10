@@ -17,6 +17,7 @@ public class DeckService {
     @Autowired com.backand.tambayanguild.repository.GuildMembersRepository memberships;
     @Autowired com.backand.tambayanguild.service.CurrentUserService current;
     @Autowired com.backand.tambayanguild.repository.GroupQuizRepository quizzes;
+    @Autowired com.backand.tambayanguild.repository.QuizResultRepository quizResults;
 
     public DeckService() {
     }
@@ -69,12 +70,19 @@ public class DeckService {
     }
 
     // Delete
+    @org.springframework.transaction.annotation.Transactional
     public String deleteDeck(Long id) {
         Long actorId=current.requireUserId();requireDeckManager(id,actorId);
         String msg = "";
         if (drepo.findById(id).isPresent()) {
             var deck=drepo.findById(id).orElseThrow();
-            if(!quizzes.findByGuild_Id(deck.getGuild().getId()).stream().filter(q->q.getDeck()!=null&&q.getDeck().getId().equals(id)).toList().isEmpty())throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Deck is used by a group quiz");
+            var linkedQuizzes=quizzes.findByGuild_Id(deck.getGuild().getId()).stream()
+                    .filter(quiz->quiz.getDeck()!=null&&quiz.getDeck().getId().equals(id))
+                    .toList();
+            for(var quiz:linkedQuizzes){
+                quizResults.deleteByGroupQuiz_Id(quiz.getId());
+                quizzes.delete(quiz);
+            }
             flashcards.deleteAll(flashcards.findByDeck_Id(id));
             drepo.deleteById(id);
             msg = "Deck " + id + " is successfully deleted!";
